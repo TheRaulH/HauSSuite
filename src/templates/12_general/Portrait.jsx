@@ -265,6 +265,50 @@ const renderTextoSoloSiEsLargo = (texto) => {
   );
 };
 
+// ───────── REGALOS PARA REFRIGERADORES ─────────
+
+// Nombres sin código de modelo: quitarCodigoDelNombre() elimina ese código
+// antes de ejecutar la detección del regalo.
+const REFRIGERADORES_CON_MICROONDAS = [
+  'REFRIGERADOR HOVA 400LT NX NO FROST BLACK INOX',
+  'REFRIGERADOR TCL 425LT C/DISP NO FROST SILVER',
+  'REFRIGERADOR TCL 420LT INOX MODELO EUROPEO',
+  'REFRIGERADOR TCL 470LT DOBLE CUERPO NO FROST',
+];
+
+const normalizarNombre = (nombre) =>
+  (nombre ?? '')
+    .toString()
+    .trim()
+    .toUpperCase()
+    .replace(/\s+/g, ' ');
+
+const obtenerRegaloRefrigerador = (nombre) => {
+  const nombreLimpio = normalizarNombre(nombre);
+
+  if (!nombreLimpio.startsWith('REFRIGERADOR')) {
+    return null;
+  }
+
+  const tieneMicroondas = REFRIGERADORES_CON_MICROONDAS.some(
+    (modelo) => normalizarNombre(modelo) === nombreLimpio
+  );
+
+  if (tieneMicroondas) {
+    return {
+      tipo: 'microondas',
+      imagen: '/templates/12_general/microondas.png',
+      mensaje: '¡Microondas de regalo!',
+    };
+  }
+
+  return {
+    tipo: 'soporte',
+    imagen: '/templates/12_general/soporte.png',
+    mensaje: '¡Soporte de regalo!',
+  };
+};
+
 const obtenerTextoRegalo = (codigo, nombre) => {
   const codigoLimpio = codigo?.trim().toUpperCase() || '';
   const nombreLimpio = nombre?.trim().toUpperCase() || '';
@@ -277,6 +321,12 @@ const obtenerTextoRegalo = (codigo, nombre) => {
   //RESPALDAR
   if (nombreLimpio.startsWith('RESPALDAR')) {
     return 'Descuento válido solo por la compra de tu colchón';
+  }
+
+  // REFRIGERADORES CON REGALO
+  if (nombreLimpio.startsWith('REFRIGERADOR')) {
+    const regalo = obtenerRegaloRefrigerador(nombreLimpio);
+    return regalo?.mensaje || null;
   }
 
   //SOMIER
@@ -327,11 +377,12 @@ const obtenerTextoRegalo = (codigo, nombre) => {
   return null;
 };
 
-export default function Square({ product, image }) {
+export default function Portrait({ product, image }) {
   const codigo = product?.codigoMostrar?.toString().trim() || '';
   const nombreSinCodigo = quitarCodigoDelNombre(product?.nombre, codigo); // para lógica (regalos)
   const nombreFormateado = formatearNombreProducto(nombreSinCodigo); // para mostrar
   const textoRegalo = obtenerTextoRegalo(codigo, nombreSinCodigo);
+  const regaloRefrigerador = obtenerRegaloRefrigerador(nombreSinCodigo);
 
   return (
     <div
@@ -367,6 +418,51 @@ export default function Square({ product, image }) {
             objectFit: 'contain',
           }}
         />
+      )}
+
+      {/* Regalo dinámico para refrigeradores: soporte o microondas */}
+      {regaloRefrigerador && (
+        <div
+          style={{
+            position: 'absolute',
+            left: 450,
+            top: 1050,
+            width: 350,
+            height: 180,
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'center',
+            gap: 4,
+            zIndex: 2,
+          }}
+        >
+          {/* Distintivo visible sobre el fondo azul */}
+          <div
+            style={{
+              padding: '6px 24px',
+              borderRadius: 30,
+              backgroundColor: '#F3E4CD',
+              color: '#123B64',
+              fontSize: 22,
+              fontWeight: 800,
+              letterSpacing: 2,
+              lineHeight: 1,
+            }}
+          >
+            REGALO
+          </div>
+
+          <img
+            src={regaloRefrigerador.imagen}
+            alt={`${regaloRefrigerador.tipo} de regalo`}
+            style={{
+              width: '100%',
+              height: 150,
+              objectFit: 'contain',
+            }}
+          />
+        </div>
       )}
 
       {/* Descripción del producto */}
@@ -452,7 +548,7 @@ export default function Square({ product, image }) {
           }}
         >
           <span>
-            {obtenerTextoRegalo(product?.codigoMostrar, product?.nombre)}
+            {textoRegalo}
           </span>
         </div>
       )}

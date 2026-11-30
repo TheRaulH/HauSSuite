@@ -267,11 +267,13 @@ const renderTextoSoloSiEsLargo = (texto) => {
 
 // ───────── REGALOS PARA REFRIGERADORES ─────────
 
+// Nombres sin código de modelo: quitarCodigoDelNombre() elimina ese código
+// antes de ejecutar la detección del regalo.
 const REFRIGERADORES_CON_MICROONDAS = [
-  'REFRIGERADOR HOVA 400LT HVD-420NF NX NO FROST BLACK INOX',
-  'REFRIGERADOR TCL 425LT P425TMG C/DISP NO FROST SILVER',
-  'REFRIGERADOR TCL 420LT P420BFS INOX MODELO EUROPEO',
-  'REFRIGERADOR TCL 470LT P470CDG DOBLE CUERPO NO FROST',
+  'REFRIGERADOR HOVA 400LT NX NO FROST BLACK INOX',
+  'REFRIGERADOR TCL 425LT C/DISP NO FROST SILVER',
+  'REFRIGERADOR TCL 420LT INOX MODELO EUROPEO',
+  'REFRIGERADOR TCL 470LT DOBLE CUERPO NO FROST',
 ];
 
 const normalizarNombre = (nombre) =>
@@ -295,14 +297,14 @@ const obtenerRegaloRefrigerador = (nombre) => {
   if (tieneMicroondas) {
     return {
       tipo: 'microondas',
-      imagen: '/templates/11_tv_regalos/microondas.png',
+      imagen: '/templates/12_general/microondas.png',
       mensaje: '¡Microondas de regalo!',
     };
   }
 
   return {
     tipo: 'soporte',
-    imagen: '/templates/11_tv_regalos/soporte.png',
+    imagen: '/templates/12_general/soporte.png',
     mensaje: '¡Soporte de regalo!',
   };
 };
@@ -418,32 +420,50 @@ export default function Square({ product, image }) {
         />
       )}
 
-      {/* Imagen del regalo para refrigeradores */}
-{regaloRefrigerador && (
-  <div
-    style={{
-      position: 'absolute',
-      left: 50,
-      top: 790,
-      width: 350,
-      height: 180,
-      display: 'flex',
-      justifyContent: 'center',
-      alignItems: 'center',
-      zIndex: 2,
-    }}
-  >
-    <img
-      src={regaloRefrigerador.imagen}
-      alt={regaloRefrigerador.tipo}
-      style={{
-        width: '100%',
-        height: '100%',
-        objectFit: 'contain',
-      }}
-    />
-  </div>
-)}
+      {/* Regalo dinámico para refrigeradores: soporte o microondas */}
+      {regaloRefrigerador && (
+        <div
+          style={{
+            position: 'absolute',
+            left: 450,
+            top: 810,
+            width: 350,
+            height: 180,
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'center',
+            gap: 4,
+            zIndex: 2,
+          }}
+        >
+          {/* Distintivo visible sobre el fondo azul */}
+          <div
+            style={{
+              padding: '6px 24px',
+              borderRadius: 30,
+              backgroundColor: '#F3E4CD',
+              color: '#123B64',
+              fontSize: 22,
+              fontWeight: 800,
+              letterSpacing: 2,
+              lineHeight: 1,
+            }}
+          >
+            REGALO
+          </div>
+
+          <img
+            src={regaloRefrigerador.imagen}
+            alt={`${regaloRefrigerador.tipo} de regalo`}
+            style={{
+              width: '100%',
+              height: 150,
+              objectFit: 'contain',
+            }}
+          />
+        </div>
+      )}
 
       {/* Descripción del producto */}
       <div
@@ -528,7 +548,7 @@ export default function Square({ product, image }) {
           }}
         >
           <span>
-            {obtenerTextoRegalo(product?.codigoMostrar, product?.nombre)}
+            {textoRegalo}
           </span>
         </div>
       )}
