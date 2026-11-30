@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import { CircleCheck, CircleHelp, ImageOff } from 'lucide-react'
+import { CircleCheck, CircleHelp, ImageOff, Plus } from 'lucide-react'
 import { useThumbnail } from '../useThumbnail'
 
 export const ROW_HEIGHT = 68
@@ -24,7 +24,7 @@ function Thumb({ row }) {
 }
 
 /** Una fila del resultado: miniatura, qué se pidió, qué se encontró y su estado. */
-function ResultRow({ row }) {
+function ResultRow({ row, onAddToCatalog }) {
   const s = STATUS[row.status]
   return (
     <div className="h-full flex items-center gap-3 pr-3 border-b border-gray-100 hover:bg-haus-cream/60">
@@ -50,6 +50,16 @@ function ResultRow({ row }) {
         <s.Icon size={13} aria-hidden />
         {s.label}
       </span>
+      {row.status === 'sin-catalogo' && onAddToCatalog && (
+        <button
+          type="button"
+          onClick={() => onAddToCatalog(row.line)}
+          className="shrink-0 inline-flex items-center gap-1 px-3 py-1 rounded-full rounded-bl-none text-xs font-medium text-white bg-haus-blue hover:opacity-90"
+        >
+          <Plus size={13} aria-hidden />
+          Agregar al catálogo
+        </button>
+      )}
     </div>
   )
 }

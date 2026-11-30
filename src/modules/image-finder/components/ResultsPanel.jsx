@@ -24,7 +24,7 @@ function Hint({ children }) {
 
 /** Resultado: resumen y filtros arriba (siempre visibles), lista con su propio scroll abajo. */
 export default function ResultsPanel({
-  hint, rows, visible, counts, filter, onFilter, query, onQuery, analysis, zip, onZip, onCsv, onCopyMissing, copiedKey, message,
+  hint, rows, visible, counts, filter, onFilter, query, onQuery, analysis, zip, onZip, onCsv, onCopyMissing, copiedKey, message, onAddToCatalog,
 }) {
   const hasRows = rows.length > 0
   const missing = counts['sin-imagen'] + counts['sin-catalogo']
@@ -141,7 +141,7 @@ export default function ResultsPanel({
           rowHeight={ROW_HEIGHT}
           resetKey={`${filter}|${query}`}
           className="flex-1 min-h-[240px]"
-          renderRow={(row) => <ResultRow row={row} />}
+          renderRow={(row) => <ResultRow row={row} onAddToCatalog={onAddToCatalog} />}
         />
       )}
     </section>

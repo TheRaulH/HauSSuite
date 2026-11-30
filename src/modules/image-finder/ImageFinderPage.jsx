@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import PageHeader from '../../suite/PageHeader'
 import { useCatalogContext } from '../../suite/CatalogContext'
 import { useClipboard } from '../../suite/useClipboard'
+import AddToCatalogModal from './components/AddToCatalogModal'
 import FolderCard from './components/FolderCard'
 import ListCard from './components/ListCard'
 import ResultsPanel from './components/ResultsPanel'
@@ -35,6 +36,7 @@ export default function ImageFinderPage() {
   const [analysis, setAnalysis] = useState(EMPTY_ANALYSIS)
   const [zipState, setZipState] = useState({ busy: false, part: 1, parts: 1, percent: 0 })
   const [message, setMessage] = useState(null)
+  const [addingLine, setAddingLine] = useState(null) // descripción que se está agregando al catálogo
 
   // El análisis espera a que el usuario deje de escribir: pegar o editar una lista enorme no congela nada.
   const debouncedText = useDebouncedValue(listText, 450)
@@ -117,6 +119,14 @@ export default function ImageFinderPage() {
     )
   }
 
+  const openAddToCatalog = useCallback((line) => setAddingLine(line), [])
+
+  // Al guardar, el catálogo cambia y el análisis se recalcula solo: la fila deja de ser "sin catálogo".
+  function handleCatalogSaved(entry) {
+    setAddingLine(null)
+    setMessage({ type: 'info', text: `Agregado al catálogo: ${entry.descripcion}` })
+  }
+
   // Qué mostrar cuando todavía no hay resultados
   let hint = null
   if (!catalog.loaded) hint = 'Cargando el catálogo de productos…'
@@ -158,6 +168,7 @@ export default function ImageFinderPage() {
               onCopyMissing={handleCopyMissing}
               copiedKey={copiedKey}
               message={message}
+              onAddToCatalog={openAddToCatalog}
             />
             <label className="flex items-center gap-2 text-xs text-gray-500 cursor-pointer px-2">
               <input type="checkbox" checked={numbered} onChange={(e) => patchSaved({ numbered: e.target.checked })} />
@@ -166,6 +177,16 @@ export default function ImageFinderPage() {
           </div>
         </div>
       </div>
+
+      {addingLine !== null && (
+        <AddToCatalogModal
+          description={addingLine}
+          entries={catalog.entries}
+          createEntry={catalog.createEntry}
+          onClose={() => setAddingLine(null)}
+          onSaved={handleCatalogSaved}
+        />
+      )}
     </>
   )
 }

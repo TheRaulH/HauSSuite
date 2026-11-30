@@ -20,6 +20,14 @@ export function normalizeDescripcion(str) {
     .trim()
 }
 
+/**
+ * Convierte una descripción en un código de búsqueda válido: quita las "/"
+ * (p. ej. "c/cafe" -> "ccafe") porque rompen la búsqueda del nombre de archivo.
+ */
+export function formatCodigoBuscar(str) {
+  return String(str ?? '').replace(/\//g, '').trim()
+}
+
 export function createCatalogEntry({ descripcion, codigoBuscar, codigoMostrar }) {
   return {
     descripcionNormalizada: normalizeDescripcion(descripcion),
