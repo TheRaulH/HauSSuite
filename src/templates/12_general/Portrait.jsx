@@ -309,6 +309,33 @@ const obtenerRegaloRefrigerador = (nombre) => {
   };
 };
 
+// ───────── REGALOS PARA LAVADORAS ─────────
+
+const LAVADORA_SIN_PLANCHA = 
+  'LAVADORA TCL 9KG F709TLG C/S BLANCO';
+
+const obtenerRegaloLavadora = (nombre) => {
+  const nombreLimpio = normalizarNombre(nombre);
+
+  if (!nombreLimpio.startsWith('LAVADORA')) {
+    return null;
+  }
+
+  // Excepción: lavadora TCL 9KG F709TLG
+  if (
+    nombreLimpio.includes('LAVADORA TCL 9KG') &&
+    nombreLimpio.includes('C/S BLANCO')
+  ) {
+    return null;
+  }
+
+  return {
+    tipo: 'plancha',
+    imagen: '/templates/12_general/plancha.png',
+    mensaje: '¡Plancha Westinghouse de regalo! En lavadoras de 12 kg o más.',
+  };
+};
+
 const obtenerTextoRegalo = (codigo, nombre) => {
   const codigoLimpio = codigo?.trim().toUpperCase() || '';
   const nombreLimpio = nombre?.trim().toUpperCase() || '';
@@ -329,6 +356,11 @@ const obtenerTextoRegalo = (codigo, nombre) => {
     return regalo?.mensaje || null;
   }
 
+  //BICICLETA 
+  if (nombreLimpio.startsWith('BICICLETA')) {
+    return 'Bicicletas hasta el 30% de descuento';
+  }
+
   //SOMIER
   if (nombreLimpio.startsWith('SOMIER')) {
     return 'Descuento válido solo por la compra de tu colchón';
@@ -339,39 +371,26 @@ const obtenerTextoRegalo = (codigo, nombre) => {
     return 'Por la compra de tu televisor llévate tu soporte de regalo';
   } 
 
-  //TELEVISOR + COSERVADORA
-  if (nombreLimpio.startsWith('TELEVISOR')) {
-    return 'Por la compra de tu televisor llévate tu conservadora de regalo';
+  //COMPUTADORA 
+  if (nombreLimpio.startsWith('COMPUTADORA')) {
+    return 'Por la compra de tu computadora llévate una funda y un audifono de regalo';
   }
 
-  
-
-  // CAFETERAS CON TAZA + CAFÉ
-  const codigosTazaMasCafe = ['WKCMA612', 'EP-1224/00', 'EP1224/00'];
-
-  const esTazaMasCafe = codigosTazaMasCafe.some((codigoCafe) =>
-    codigoLimpio.includes(codigoCafe)
-  );
-
-  if (esTazaMasCafe) {
-    return '¡Llévala hoy y recibe gratis 1 Taza + Café de regalo!';
+  //COCINA
+  if (nombreLimpio.startsWith('COCINA')) {
+    return 'Por la compra de tu cocina llévate una bandeja de regalo';
   }
 
-  // CAFETERAS CON TAZA
-  const codigosCafeterasTaza = [
-    'WKCMGO11WH',
-    'HD7430/90',
-    'WKCMFS273',
-    'CM482DB2',
-  ];
-
-  const esCafeteraConTaza = codigosCafeterasTaza.some((codigoCafe) =>
-    codigoLimpio.includes(codigoCafe)
-  );
-
-  if (esCafeteraConTaza) {
-    return '¡Llévate una taza de regalo por la compra de tu cafetera!';
+  // LAVADORAS CON PLANCHA DE REGALO
+  if (nombreLimpio.startsWith('LAVADORA')) {
+    const regalo = obtenerRegaloLavadora(nombre);
+    return regalo?.mensaje || null;
   }
+
+  //CAFETERA
+  if (nombreLimpio.startsWith('CAFETERA')) {
+    return '¡Por la compra de tu cafetera llévate una taza de regalo!';
+  } 
 
   // OTROS PRODUCTOS
   return null;
@@ -383,6 +402,7 @@ export default function Portrait({ product, image }) {
   const nombreFormateado = formatearNombreProducto(nombreSinCodigo); // para mostrar
   const textoRegalo = obtenerTextoRegalo(codigo, nombreSinCodigo);
   const regaloRefrigerador = obtenerRegaloRefrigerador(nombreSinCodigo);
+  const regaloLavadora = obtenerRegaloLavadora(nombreSinCodigo);
 
   return (
     <div
@@ -456,6 +476,50 @@ export default function Portrait({ product, image }) {
           <img
             src={regaloRefrigerador.imagen}
             alt={`${regaloRefrigerador.tipo} de regalo`}
+            style={{
+              width: '100%',
+              height: 150,
+              objectFit: 'contain',
+            }}
+          />
+        </div>
+      )}
+
+      {/* Regalo dinámico para lavadoras: plancha */}
+      {regaloLavadora && (
+        <div
+          style={{
+            position: 'absolute',
+            left: 410,
+            top: 1000,
+            width: 350,
+            height: 180,
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'center',
+            gap: 4,
+            zIndex: 2,
+          }}
+        >
+          <div
+            style={{
+              padding: '6px 24px',
+              borderRadius: 30,
+              backgroundColor: '#F3E4CD',
+              color: '#123B64',
+              fontSize: 22,
+              fontWeight: 800,
+              letterSpacing: 2,
+              lineHeight: 1,
+            }}
+          >
+            REGALO
+          </div>
+
+          <img
+            src={regaloLavadora.imagen}
+            alt={`${regaloLavadora.tipo} de regalo`}
             style={{
               width: '100%',
               height: 150,
