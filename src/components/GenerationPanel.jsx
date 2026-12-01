@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { LayoutTemplate, LoaderCircle, PackageOpen, Sparkles, TriangleAlert } from 'lucide-react'
+import { Card, StepHeading, EmptyBox, btnPrimary } from '../suite/ui'
 import { renderTemplateToPng } from '../utils/imageGenerator'
 
 // No se generan todas las imágenes a la vez (la app es 100% local, sin
@@ -28,7 +30,7 @@ async function urlToBase64(url) {
  * en bloques, mostrando progreso en tiempo real, y entrega el resultado
  * final al padre (App.jsx) vía onComplete para que ExportPanel arme el ZIP.
  */
-export default function GenerationPanel({ products, templates, onComplete }) {
+export default function GenerationPanel({ products, templates, onComplete, step }) {
   const [isGenerating, setIsGenerating] = useState(false)
   const [progress, setProgress] = useState({ done: 0, total: 0 })
   const [failedCount, setFailedCount] = useState(0)
@@ -99,60 +101,68 @@ export default function GenerationPanel({ products, templates, onComplete }) {
 
   if (templates.length === 0) {
     return (
-      <div className="text-center text-gray-400 text-sm py-6 border border-dashed border-gray-200 rounded-lg">
+      <EmptyBox icon={LayoutTemplate}>
         Selecciona al menos una plantilla ("Usar para generar") para poder generar artes.
-      </div>
+      </EmptyBox>
     )
   }
 
   if (products.length === 0) {
     return (
-      <div className="text-center text-gray-400 text-sm py-6 border border-dashed border-gray-200 rounded-lg">
+      <EmptyBox icon={PackageOpen}>
         Selecciona al menos un producto en la tabla para generar.
-      </div>
+      </EmptyBox>
     )
   }
 
   const percent = progress.total > 0 ? Math.round((progress.done / progress.total) * 100) : 0
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg p-4 flex flex-col gap-3">
-      <div className="flex items-center justify-between flex-wrap gap-2">
-        <h3 className="font-medium text-gray-800">Generar artes</h3>
-        <span className="text-sm text-gray-500">
-          {products.length} producto{products.length !== 1 ? 's' : ''} × {templates.length} plantilla
-          {templates.length > 1 ? 's' : ''} = {totalToGenerate} imágenes
-        </span>
-      </div>
+    <Card aria-label="Generar artes">
+      <StepHeading
+        step={step}
+        title="Generar artes"
+        hint="Un PNG por cada producto × plantilla. Todo se genera en tu equipo."
+        aside={
+          <span className="text-sm text-gray-600">
+            {products.length} producto{products.length !== 1 ? 's' : ''} × {templates.length} plantilla
+            {templates.length > 1 ? 's' : ''} = <strong className="text-haus-blue">{totalToGenerate} imágenes</strong>
+          </span>
+        }
+      />
 
       {!isGenerating ? (
-        <button
-          type="button"
-          onClick={handleGenerate}
-          className="self-start px-4 py-2 text-sm rounded-md bg-purple-600 text-white hover:bg-purple-700"
-        >
-          Generar seleccionados
+        <button type="button" onClick={handleGenerate} className={`self-start ${btnPrimary}`}>
+          <Sparkles size={16} aria-hidden /> Generar seleccionados
         </button>
       ) : (
-        <div className="flex flex-col gap-2">
-          <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+        <div className="flex flex-col gap-2" aria-live="polite">
+          <div
+            className="w-full h-2 bg-haus-sky rounded-full overflow-hidden"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={percent}
+          >
             <div
-              className="h-full bg-purple-600 transition-all duration-200"
+              className="h-full bg-haus-blue transition-all duration-200"
               style={{ width: `${percent}%` }}
             />
           </div>
-          <p className="text-sm text-gray-500">
-            Generando {progress.done} de {progress.total}...
+          <p className="text-sm text-haus-blue flex items-center gap-2">
+            <LoaderCircle size={15} className="animate-spin" aria-hidden />
+            Generando {progress.done} de {progress.total}... ({percent}%)
           </p>
         </div>
       )}
 
       {!isGenerating && failedCount > 0 && (
-        <p className="text-sm text-amber-500">
-          ⚠ {failedCount} imágenes no se pudieron generar — revisa la consola del navegador.
+        <p className="text-sm text-[#a14400] bg-haus-orange/10 rounded-2xl px-4 py-2.5 flex items-center gap-2">
+          <TriangleAlert size={15} aria-hidden />
+          {failedCount} imágenes no se pudieron generar — revisa la consola del navegador.
         </p>
       )}
-    </div>
+    </Card>
   )
 }
 

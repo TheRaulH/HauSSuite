@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { Pencil, Trash2 } from 'lucide-react';
 import { parseCatalogFile, normalizeDescripcion } from '../utils/catalogModel';
 
 const PAGE_SIZE = 10;
@@ -434,11 +435,11 @@ export default function CatalogManager({
   return (
     <section className="space-y-5">
       {/* Encabezado y resumen */}
-      <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+      <div className="rounded-3xl rounded-bl-none border border-haus-sky bg-white p-5">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
           <div>
             <div className="flex items-center gap-2">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-100 text-purple-700">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-haus-sky text-haus-blue">
                 <svg
                   viewBox="0 0 24 24"
                   className="h-5 w-5"
@@ -453,7 +454,7 @@ export default function CatalogManager({
               </div>
 
               <div>
-                <h2 className="text-lg font-semibold text-gray-900">
+                <h2 className="text-lg font-semibold text-haus-blue">
                   Catálogo de productos
                 </h2>
                 <p className="text-sm text-gray-500">
@@ -473,7 +474,7 @@ export default function CatalogManager({
               type="button"
               onClick={handleRefresh}
               disabled={isBusy || !refresh}
-              className="rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-full border border-gray-300 px-4 py-2 text-sm font-medium text-gray-600 hover:bg-haus-sky hover:text-haus-blue disabled:cursor-not-allowed disabled:opacity-40"
             >
               Sincronizar
             </button>
@@ -482,7 +483,7 @@ export default function CatalogManager({
               type="button"
               onClick={openCreateForm}
               disabled={isBusy || !loaded}
-              className="rounded-lg bg-purple-600 px-4 py-2 text-sm font-medium text-white hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-full rounded-bl-none bg-haus-blue px-5 py-2 text-sm font-medium text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
             >
               + Nuevo producto
             </button>
@@ -490,25 +491,25 @@ export default function CatalogManager({
         </div>
 
         <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="rounded-lg bg-gray-50 p-4">
+          <div className="rounded-2xl bg-haus-cream p-4">
             <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
               Total de productos
             </p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums text-gray-900">
+            <p className="mt-1 text-2xl font-semibold tabular-nums text-haus-blue">
               {loaded ? entries.length.toLocaleString() : '—'}
             </p>
           </div>
 
-          <div className="rounded-lg bg-gray-50 p-4">
+          <div className="rounded-2xl bg-haus-cream p-4">
             <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
               Resultados de búsqueda
             </p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums text-gray-900">
+            <p className="mt-1 text-2xl font-semibold tabular-nums text-haus-blue">
               {loaded ? filteredEntries.length.toLocaleString() : '—'}
             </p>
           </div>
 
-          <div className="rounded-lg bg-gray-50 p-4">
+          <div className="rounded-2xl bg-haus-cream p-4">
             <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
               Estado de conexión
             </p>
@@ -519,7 +520,7 @@ export default function CatalogManager({
                     ? 'bg-amber-400'
                     : catalogError
                       ? 'bg-red-500'
-                      : 'bg-emerald-500'
+                      : 'bg-haus-olive'
                 }`}
               />
               <span className="text-sm font-medium text-gray-700">
@@ -536,10 +537,19 @@ export default function CatalogManager({
 
       {/* Formulario de creación y edición */}
       {showForm && (
-        <div className="rounded-xl border border-purple-200 bg-white p-5 shadow-sm">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          role="presentation"
+        >
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={editingId ? 'Editar producto' : 'Registrar producto'}
+          className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl rounded-bl-none bg-white p-6 shadow-xl"
+        >
           <div className="mb-4 flex items-start justify-between gap-3">
             <div>
-              <h3 className="font-semibold text-gray-900">
+              <h3 className="font-semibold text-haus-blue">
                 {editingId ? 'Editar producto' : 'Registrar producto'}
               </h3>
               <p className="mt-1 text-sm text-gray-500">
@@ -551,7 +561,7 @@ export default function CatalogManager({
               type="button"
               onClick={closeForm}
               disabled={busy}
-              className="rounded-md px-2 py-1 text-gray-500 hover:bg-gray-100 disabled:opacity-50"
+              className="rounded-full px-2.5 py-1 text-gray-500 hover:bg-haus-sky hover:text-haus-blue disabled:opacity-50"
               aria-label="Cerrar formulario"
             >
               ✕
@@ -559,8 +569,8 @@ export default function CatalogManager({
           </div>
 
           <form onSubmit={handleSave} className="space-y-4">
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-              <label className="block md:col-span-1">
+            <div className="grid grid-cols-1 gap-4">
+              <label className="block">
                 <span className="mb-1.5 block text-sm font-medium text-gray-700">
                   Descripción <span className="text-red-500">*</span>
                 </span>
@@ -572,7 +582,7 @@ export default function CatalogManager({
                   maxLength={1000}
                   required
                   placeholder="Ej. CAFETERA OSTER 12 TAZAS"
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none transition focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
+                  className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm outline-none transition focus:border-haus-blue focus:ring-2 focus:ring-haus-blue/20"
                 />
               </label>
 
@@ -587,7 +597,7 @@ export default function CatalogManager({
                   maxLength={255}
                   required
                   placeholder="Ej. 123456"
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none transition focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
+                  className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm outline-none transition focus:border-haus-blue focus:ring-2 focus:ring-haus-blue/20"
                 />
               </label>
 
@@ -601,17 +611,23 @@ export default function CatalogManager({
                   onChange={handleFormChange}
                   maxLength={255}
                   placeholder="Ej. OST-123456"
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none transition focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
+                  className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm outline-none transition focus:border-haus-blue focus:ring-2 focus:ring-haus-blue/20"
                 />
               </label>
             </div>
 
-            <div className="flex flex-wrap justify-end gap-2 border-t border-gray-100 pt-4">
+            {error && (
+              <p className="whitespace-pre-line rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+                {error}
+              </p>
+            )}
+
+            <div className="flex flex-wrap justify-end gap-2 border-t border-haus-sky pt-4">
               <button
                 type="button"
                 onClick={closeForm}
                 disabled={busy}
-                className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                className="rounded-full border border-gray-300 px-4 py-2 text-sm font-medium text-gray-600 hover:bg-haus-sky hover:text-haus-blue disabled:opacity-50"
               >
                 Cancelar
               </button>
@@ -619,7 +635,7 @@ export default function CatalogManager({
               <button
                 type="submit"
                 disabled={busy}
-                className="rounded-lg bg-purple-600 px-5 py-2 text-sm font-medium text-white hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-full rounded-bl-none bg-haus-blue px-5 py-2 text-sm font-medium text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {busy
                   ? 'Guardando...'
@@ -630,13 +646,14 @@ export default function CatalogManager({
             </div>
           </form>
         </div>
+        </div>
       )}
 
       {/* Importación incremental */}
-      <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+      <div className="rounded-3xl rounded-bl-none border border-haus-sky bg-white p-5">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
           <div>
-            <h3 className="font-semibold text-gray-900">
+            <h3 className="font-semibold text-haus-blue">
               Importación incremental
             </h3>
             <p className="mt-1 max-w-2xl text-sm leading-6 text-gray-500">
@@ -650,7 +667,7 @@ export default function CatalogManager({
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={isBusy || !loaded}
-            className="shrink-0 rounded-lg border border-purple-200 bg-purple-50 px-4 py-2.5 text-sm font-medium text-purple-700 hover:bg-purple-100 disabled:cursor-not-allowed disabled:opacity-50"
+            className="shrink-0 rounded-full rounded-bl-none bg-haus-sand px-5 py-2.5 text-sm font-medium text-haus-blue hover:bg-haus-sand/70 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {busy ? 'Procesando...' : 'Importar Excel'}
           </button>
@@ -664,7 +681,7 @@ export default function CatalogManager({
           />
         </div>
 
-        <div className="mt-4 rounded-lg border border-gray-100 bg-gray-50 p-3">
+        <div className="mt-4 rounded-2xl bg-haus-cream p-3">
           <p className="text-xs font-medium text-gray-600">
             Columnas requeridas
           </p>
@@ -672,12 +689,12 @@ export default function CatalogManager({
             {['DESCRIPCION', 'CODIGOBUSCAR'].map((column) => (
               <span
                 key={column}
-                className="rounded-md border border-gray-200 bg-white px-2 py-1 font-mono text-xs text-gray-700"
+                className="rounded-full border border-haus-sky bg-white px-2.5 py-1 font-mono text-xs text-haus-blue"
               >
                 {column}
               </span>
             ))}
-            <span className="rounded-md border border-gray-200 bg-white px-2 py-1 font-mono text-xs text-gray-500">
+            <span className="rounded-full border border-haus-sky bg-white px-2.5 py-1 font-mono text-xs text-gray-500">
               CODIGOMOSTRAR (opcional)
             </span>
           </div>
@@ -692,14 +709,14 @@ export default function CatalogManager({
               </span>
             </div>
             <div
-              className="h-2 overflow-hidden rounded-full bg-gray-100"
+              className="h-2 overflow-hidden rounded-full bg-haus-sky"
               role="progressbar"
               aria-valuemin={0}
               aria-valuemax={importProgress.total}
               aria-valuenow={importProgress.current}
             >
               <div
-                className="h-full rounded-full bg-purple-600 transition-all"
+                className="h-full rounded-full bg-haus-blue transition-all"
                 style={{
                   width: `${
                     importProgress.total
@@ -718,10 +735,10 @@ export default function CatalogManager({
         <div className="space-y-2" aria-live="polite">
           {status && (
             <div
-              className={`rounded-lg border px-4 py-3 text-sm ${
+              className={`rounded-2xl border px-4 py-3 text-sm ${
                 status.type === 'success'
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                  : 'border-amber-200 bg-amber-50 text-amber-800'
+                  ? 'border-haus-olive/40 bg-haus-olive/10 text-[#4b5636]'
+                  : 'border-haus-orange/40 bg-haus-orange/10 text-[#a14400]'
               }`}
             >
               {status.message}
@@ -729,7 +746,7 @@ export default function CatalogManager({
           )}
 
           {(error || catalogError) && (
-            <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
               <p className="font-medium">No se pudo completar la operación.</p>
               <p className="mt-1 whitespace-pre-line">
                 {error || formatError(catalogError)}
@@ -740,10 +757,10 @@ export default function CatalogManager({
       )}
 
       {/* Tabla de productos */}
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-        <div className="flex flex-col gap-3 border-b border-gray-200 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="overflow-hidden rounded-3xl rounded-bl-none border border-haus-sky bg-white">
+        <div className="flex flex-col gap-3 border-b border-haus-sky p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h3 className="font-semibold text-gray-900">
+            <h3 className="font-semibold text-haus-blue">
               Productos registrados
             </h3>
             <p className="mt-1 text-xs text-gray-500">
@@ -772,19 +789,19 @@ export default function CatalogManager({
                 setPage(1);
               }}
               placeholder="Buscar descripción o código..."
-              className="w-full rounded-lg border border-gray-300 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
+              className="w-full rounded-full border border-gray-300 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-haus-blue focus:ring-2 focus:ring-haus-blue/20"
             />
           </div>
         </div>
 
         {!loaded ? (
           <div className="p-12 text-center">
-            <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-gray-200 border-t-purple-600" />
+            <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-haus-sky border-t-haus-blue" />
             <p className="mt-3 text-sm text-gray-500">Cargando catálogo...</p>
           </div>
         ) : filteredEntries.length === 0 ? (
           <div className="px-5 py-14 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-gray-400">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-haus-sky text-haus-blue">
               <svg
                 viewBox="0 0 24 24"
                 className="h-6 w-6"
@@ -811,7 +828,7 @@ export default function CatalogManager({
               <button
                 type="button"
                 onClick={() => setSearch('')}
-                className="mt-3 text-sm font-medium text-purple-700 hover:underline"
+                className="mt-3 text-sm font-medium text-haus-blue hover:underline"
               >
                 Limpiar búsqueda
               </button>
@@ -822,7 +839,7 @@ export default function CatalogManager({
             <div className="overflow-x-auto">
               <table className="w-full min-w-[760px] border-collapse text-left">
                 <thead>
-                  <tr className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+                  <tr className="bg-haus-cream text-xs uppercase tracking-wide text-haus-blue">
                     <th className="px-5 py-3 font-medium">Descripción</th>
                     <th className="px-5 py-3 font-medium">Código búsqueda</th>
                     <th className="px-5 py-3 font-medium">Código visible</th>
@@ -832,11 +849,11 @@ export default function CatalogManager({
                   </tr>
                 </thead>
 
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-haus-sky/60">
                   {visibleEntries.map((entry) => (
                     <tr
                       key={entry.id}
-                      className="transition-colors hover:bg-gray-50"
+                      className="transition-colors hover:bg-haus-cream/70"
                     >
                       <td className="max-w-sm px-5 py-3.5">
                         <p className="break-words text-sm font-medium text-gray-900">
@@ -845,14 +862,14 @@ export default function CatalogManager({
                       </td>
 
                       <td className="px-5 py-3.5">
-                        <span className="font-mono text-sm text-gray-700">
+                        <span className="inline-flex rounded-full bg-haus-sky px-2.5 py-1 font-mono text-xs text-haus-blue">
                           {entry.codigo_buscar}
                         </span>
                       </td>
 
                       <td className="px-5 py-3.5">
                         {entry.codigo_mostrar ? (
-                          <span className="inline-flex rounded-md bg-gray-100 px-2 py-1 font-mono text-xs text-gray-700">
+                          <span className="inline-flex rounded-full border border-haus-sky bg-white px-2.5 py-1 font-mono text-xs text-gray-700">
                             {entry.codigo_mostrar}
                           </span>
                         ) : (
@@ -866,8 +883,9 @@ export default function CatalogManager({
                             type="button"
                             onClick={() => openEditForm(entry)}
                             disabled={isBusy}
-                            className="rounded-md px-2.5 py-1.5 text-xs font-medium text-purple-700 hover:bg-purple-50 disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium text-haus-blue hover:bg-haus-sky disabled:opacity-50"
                           >
+                            <Pencil size={13} aria-hidden />
                             Editar
                           </button>
 
@@ -875,8 +893,9 @@ export default function CatalogManager({
                             type="button"
                             onClick={() => setConfirmDelete(entry)}
                             disabled={isBusy}
-                            className="rounded-md px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
                           >
+                            <Trash2 size={13} aria-hidden />
                             Eliminar
                           </button>
                         </div>
@@ -887,7 +906,7 @@ export default function CatalogManager({
               </table>
             </div>
 
-            <div className="flex flex-col gap-3 border-t border-gray-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 border-t border-haus-sky px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-xs text-gray-500">
                 Mostrando{' '}
                 <span className="font-medium text-gray-700">{pageStart}</span> –{' '}
@@ -903,7 +922,7 @@ export default function CatalogManager({
                   type="button"
                   onClick={() => setPage((current) => Math.max(1, current - 1))}
                   disabled={page <= 1}
-                  className="rounded-md border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="rounded-full border border-gray-300 px-4 py-1.5 text-sm text-gray-600 hover:bg-haus-sky hover:text-haus-blue disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Anterior
                 </button>
@@ -918,7 +937,7 @@ export default function CatalogManager({
                     setPage((current) => Math.min(totalPages, current + 1))
                   }
                   disabled={page >= totalPages}
-                  className="rounded-md border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="rounded-full border border-gray-300 px-4 py-1.5 text-sm text-gray-600 hover:bg-haus-sky hover:text-haus-blue disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Siguiente
                 </button>
@@ -943,7 +962,7 @@ export default function CatalogManager({
             role="alertdialog"
             aria-modal="true"
             aria-labelledby="delete-title"
-            className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
+            className="w-full max-w-md rounded-3xl rounded-bl-none bg-white p-6 shadow-xl"
           >
             <div className="flex h-11 w-11 items-center justify-center rounded-full bg-red-100 text-red-600">
               <svg
@@ -960,7 +979,7 @@ export default function CatalogManager({
 
             <h3
               id="delete-title"
-              className="mt-4 text-lg font-semibold text-gray-900"
+              className="mt-4 text-lg font-semibold text-haus-blue"
             >
               Eliminar producto
             </h3>
@@ -976,7 +995,7 @@ export default function CatalogManager({
                 type="button"
                 onClick={() => setConfirmDelete(null)}
                 disabled={busy}
-                className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                className="rounded-full border border-gray-300 px-4 py-2 text-sm font-medium text-gray-600 hover:bg-haus-sky hover:text-haus-blue disabled:opacity-50"
               >
                 Cancelar
               </button>
@@ -985,7 +1004,7 @@ export default function CatalogManager({
                 type="button"
                 onClick={handleDelete}
                 disabled={busy}
-                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
+                className="rounded-full rounded-bl-none bg-red-600 px-5 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
               >
                 {busy ? 'Eliminando...' : 'Eliminar producto'}
               </button>
@@ -1001,11 +1020,11 @@ export default function CatalogManager({
             role="alertdialog"
             aria-modal="true"
             aria-labelledby="clear-title"
-            className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
+            className="w-full max-w-md rounded-3xl rounded-bl-none bg-white p-6 shadow-xl"
           >
             <h3
               id="clear-title"
-              className="text-lg font-semibold text-gray-900"
+              className="text-lg font-semibold text-haus-blue"
             >
               Vaciar todo el catálogo
             </h3>
@@ -1020,7 +1039,7 @@ export default function CatalogManager({
                 type="button"
                 onClick={() => setConfirmClear(false)}
                 disabled={busy}
-                className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700"
+                className="rounded-full border border-gray-300 px-4 py-2 text-sm text-gray-600 hover:bg-haus-sky hover:text-haus-blue"
               >
                 Cancelar
               </button>
@@ -1029,7 +1048,7 @@ export default function CatalogManager({
                 type="button"
                 onClick={handleClear}
                 disabled={busy}
-                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+                className="rounded-full rounded-bl-none bg-red-600 px-5 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
               >
                 {busy ? 'Eliminando...' : 'Vaciar catálogo'}
               </button>

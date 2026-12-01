@@ -11,7 +11,7 @@ export default function CatalogPage() {
         title="Catálogo de productos"
         description="Descripción → código para buscar la imagen → código que se imprime en el arte"
       />
-      <div className="max-w-5xl mx-auto px-6 py-6">
+      <div className="max-w-6xl mx-auto px-4 md:px-6 py-6">
         <CatalogManager
           entries={catalog.entries}
           loaded={catalog.loaded}

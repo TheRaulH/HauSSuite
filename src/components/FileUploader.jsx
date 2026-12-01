@@ -1,12 +1,14 @@
 import { useState } from 'react'
+import { CircleCheck, FileSpreadsheet, TriangleAlert } from 'lucide-react'
+import { Card, StepHeading, Chip, btnPrimary, btnSecondary } from '../suite/ui'
 import { readSpreadsheet, detectColumnMapping, buildProducts, aplicarRegaloDePrimeraFila } from '../utils/excelParser'
 import { aplicarCatalogoAProductos } from '../utils/catalogModel'
 import { ALL_FIELDS, ALL_FIELDS_COMBO, REQUIRED_FIELDS, FIELD_LABELS } from '../utils/productModel'
 
 const MODES = [
-  { id: 'simple', label: 'Producto individual' },
-  { id: 'regalo', label: 'Con regalo' },
-  { id: 'combo', label: 'Combo (2 productos por fila)' },
+  { id: 'simple', label: 'Producto individual', hint: 'Un producto por fila del archivo.' },
+  { id: 'regalo', label: 'Con regalo', hint: 'La primera fila del archivo es el regalo que se aplica a todos los productos.' },
+  { id: 'combo', label: 'Combo (2 productos por fila)', hint: 'Cada fila trae dos productos que se muestran juntos en el arte.' },
 ]
 
 /**
@@ -24,7 +26,7 @@ const MODES = [
  *     busca su nombre en el catálogo de códigos (ver CatalogManager) y se
  *     completa automáticamente antes de entregarlos al padre vía onImport
  */
-export default function FileUploader({ onImport, catalogLookup }) {
+export default function FileUploader({ onImport, catalogLookup, step }) {
   const [mode, setMode] = useState('simple')
   const [fileName, setFileName] = useState('')
   const [headers, setHeaders] = useState([])
@@ -113,48 +115,59 @@ export default function FileUploader({ onImport, catalogLookup }) {
     setError('')
   }
 
+  const currentMode = MODES.find((m) => m.id === mode)
+
   return (
-    <div className="bg-white border border-gray-200 rounded-lg p-4 flex flex-col gap-3">
-      <div className="flex flex-wrap gap-2">
-        {MODES.map((m) => (
-          <button
-            key={m.id}
-            type="button"
-            onClick={() => handleModeChange(m.id)}
-            disabled={isMapping}
-            className={`px-3 py-1.5 text-sm rounded-md border transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
-              mode === m.id
-                ? 'bg-purple-600 text-white border-purple-600'
-                : 'border-gray-300 text-gray-600 hover:bg-gray-50'
-            }`}
-          >
-            {m.label}
-          </button>
-        ))}
+    <Card aria-label="Cargar productos">
+      <StepHeading step={step} title="Cargar productos" hint="Excel o CSV → asocias las columnas → se completan los códigos con el catálogo" />
+
+      <div>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Modo de importación">
+          {MODES.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => handleModeChange(m.id)}
+              disabled={isMapping}
+              aria-pressed={mode === m.id}
+              className={`px-4 py-1.5 text-sm rounded-full border-2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+                mode === m.id
+                  ? 'border-haus-blue text-haus-blue bg-white font-semibold'
+                  : 'border-transparent bg-haus-cream text-gray-600 hover:bg-haus-sky'
+              }`}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
+        <p className="text-xs text-gray-500 mt-2 px-1">{currentMode.hint}</p>
       </div>
 
       {!isMapping ? (
-        <label className="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-gray-300 rounded-lg py-10 cursor-pointer hover:border-purple-400 transition-colors">
-          <span className="text-gray-700 font-medium">Cargar Excel / CSV</span>
-          <span className="text-sm text-gray-400">.xlsx, .xls o .csv</span>
+        <label className="flex flex-col items-center justify-center gap-1.5 border-2 border-dashed border-haus-blue/30 bg-haus-cream/60 rounded-3xl rounded-bl-none py-10 cursor-pointer hover:border-haus-blue hover:bg-haus-sky/40 transition-colors focus-within:ring-2 focus-within:ring-haus-blue/40">
+          <span className="w-11 h-11 rounded-full bg-haus-sky text-haus-blue flex items-center justify-center mb-1">
+            <FileSpreadsheet size={22} aria-hidden />
+          </span>
+          <span className="text-haus-blue font-semibold">Cargar Excel / CSV</span>
+          <span className="text-sm text-gray-500">.xlsx, .xls o .csv</span>
           <input
             type="file"
             accept=".xlsx,.xls,.csv"
-            className="hidden"
+            className="sr-only"
             onChange={handleFileChange}
           />
         </label>
       ) : (
         <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between flex-wrap gap-2">
-            <h3 className="font-medium text-gray-800">
-              Asocia las columnas de <span className="text-purple-600">{fileName}</span>
-            </h3>
-            <span className="text-sm text-gray-400">{rows.length} filas detectadas</span>
+            <h4 className="font-medium text-gray-800 flex items-center gap-2 flex-wrap">
+              Asocia las columnas de <Chip tone="sand">{fileName}</Chip>
+            </h4>
+            <span className="text-sm text-gray-500">{rows.length} filas detectadas</span>
           </div>
 
           {mode === 'regalo' && (
-            <p className="text-sm bg-amber-50 text-amber-700 rounded-md px-3 py-2">
+            <p className="text-sm bg-haus-sand/60 text-haus-blue rounded-2xl px-4 py-3">
               La <strong>primera fila</strong> del archivo se va a usar como el regalo: se toma su
               nombre y código, y se ignora su precio. El resto de las filas son los productos
               reales, cada uno con ese mismo regalo aplicado.
@@ -164,14 +177,15 @@ export default function FileUploader({ onImport, catalogLookup }) {
           <div className="grid sm:grid-cols-2 gap-3">
             {fields.map((field) => (
               <div key={field} className="flex flex-col gap-1">
-                <label className="text-sm text-gray-600">
+                <label className="text-sm text-gray-600" htmlFor={`map-${field}`}>
                   {FIELD_LABELS[field]}
                   {(REQUIRED_FIELDS.includes(field) || (mode === 'combo' && field === 'nombre2')) && (
                     <span className="text-red-500"> *</span>
                   )}
                 </label>
                 <select
-                  className="border border-gray-300 rounded-md px-2 py-1.5 text-sm bg-white"
+                  id={`map-${field}`}
+                  className="border border-gray-300 rounded-xl px-3 py-2 text-sm bg-white outline-none transition focus:border-haus-blue focus:ring-2 focus:ring-haus-blue/20"
                   value={mapping[field] ?? ''}
                   onChange={(e) => handleMappingChange(field, e.target.value)}
                 >
@@ -186,36 +200,39 @@ export default function FileUploader({ onImport, catalogLookup }) {
             ))}
           </div>
 
-          {error && <p className="text-sm text-red-500">{error}</p>}
+          {error && (
+            <p className="text-sm text-red-600 flex items-center gap-1.5">
+              <TriangleAlert size={15} aria-hidden /> {error}
+            </p>
+          )}
 
           <div className="flex gap-2 justify-end">
-            <button
-              type="button"
-              onClick={handleCancel}
-              className="px-3 py-1.5 text-sm rounded-md border border-gray-300 text-gray-600 hover:bg-gray-50"
-            >
+            <button type="button" onClick={handleCancel} className={btnSecondary}>
               Cancelar
             </button>
-            <button
-              type="button"
-              onClick={handleConfirm}
-              className="px-3 py-1.5 text-sm rounded-md bg-purple-600 text-white hover:bg-purple-700"
-            >
+            <button type="button" onClick={handleConfirm} className={btnPrimary}>
               Importar productos
             </button>
           </div>
         </div>
       )}
 
-      {error && !isMapping && <p className="text-sm text-red-500 mt-2">{error}</p>}
-
-      {!isMapping && lastResult && (
-        <p className="text-sm text-green-600">
-          {lastResult.count} productos importados.
-          {lastResult.catalogSummary &&
-            ` Catálogo: ${lastResult.catalogSummary.matched} de ${lastResult.catalogSummary.total} código(s) encontrados automáticamente.`}
+      {error && !isMapping && (
+        <p className="text-sm text-red-600 flex items-center gap-1.5">
+          <TriangleAlert size={15} aria-hidden /> {error}
         </p>
       )}
-    </div>
+
+      {!isMapping && lastResult && (
+        <p className="text-sm text-[#4b5636] bg-haus-olive/10 rounded-2xl px-4 py-2.5 flex items-start gap-2">
+          <CircleCheck size={16} className="mt-0.5 shrink-0" aria-hidden />
+          <span>
+            {lastResult.count} productos importados.
+            {lastResult.catalogSummary &&
+              ` Catálogo: ${lastResult.catalogSummary.matched} de ${lastResult.catalogSummary.total} código(s) encontrados automáticamente.`}
+          </span>
+        </p>
+      )}
+    </Card>
   )
 }
