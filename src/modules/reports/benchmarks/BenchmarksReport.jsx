@@ -1,15 +1,17 @@
 import { useMemo, useState } from 'react'
-import { Copy } from 'lucide-react'
+import { Copy, Plus } from 'lucide-react'
 import ReportShell from '../components/ReportShell'
 import { useClipboard } from '../../../suite/useClipboard'
 import BenchmarksView from './BenchmarksView'
+import NewCutModal from './NewCutModal'
 import { buildNextCutSql, cutLabel, listCortes } from './calculations'
 import { useBenchmarks } from './useBenchmarks'
 
 export default function BenchmarksReport() {
-  const { rows, consolidated, loading, error, reload } = useBenchmarks()
+  const { rows, consolidated, loading, error, reload, saveCut } = useBenchmarks()
   const { copiedKey, copyText } = useClipboard(2000)
   const [elegido, setElegido] = useState('')
+  const [creating, setCreating] = useState(false)
 
   const cortes = useMemo(() => listCortes(rows), [rows])
   // Por defecto, el corte más reciente
@@ -33,15 +35,26 @@ export default function BenchmarksReport() {
         </select>
       </label>
 
-      <button
-        type="button"
-        onClick={() => copyText(buildNextCutSql(rows), 'sql')}
-        disabled={loading}
-        className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-haus-blue hover:opacity-90 disabled:opacity-50 rounded-full rounded-bl-none"
-      >
-        <Copy size={15} aria-hidden />
-        {copiedKey === 'sql' ? '¡SQL copiado!' : 'Copiar plantilla SQL del próximo corte'}
-      </button>
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => copyText(buildNextCutSql(rows), 'sql')}
+          disabled={loading}
+          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-full border border-gray-300 text-gray-600 hover:bg-haus-sky hover:text-haus-blue disabled:opacity-50"
+        >
+          <Copy size={15} aria-hidden />
+          {copiedKey === 'sql' ? '¡SQL copiado!' : 'Copiar plantilla SQL'}
+        </button>
+        <button
+          type="button"
+          onClick={() => setCreating(true)}
+          disabled={loading && rows.length === 0}
+          className="inline-flex items-center gap-2 px-5 py-2 text-sm font-medium text-white bg-haus-blue hover:opacity-90 disabled:opacity-50 rounded-full rounded-bl-none"
+        >
+          <Plus size={16} aria-hidden />
+          Nuevo cierre
+        </button>
+      </div>
     </div>
   )
 
@@ -59,11 +72,24 @@ export default function BenchmarksReport() {
 
       {!loading && !error && cortes.length === 0 && (
         <p className="text-sm text-gray-500 bg-white border border-haus-sky rounded-2xl px-5 py-8 text-center">
-          Todavía no hay cortes cargados. Usa “Copiar plantilla SQL del próximo corte”, completa los seguidores y ejecútalo en Supabase.
+          Todavía no hay cortes cargados. Pulsa “Nuevo cierre” para cargar el primero.
         </p>
       )}
 
       {selected && <BenchmarksView rows={rows} consolidated={consolidated} cortes={cortes} selected={selected} />}
+
+      {creating && (
+        <NewCutModal
+          rows={rows}
+          cortes={cortes}
+          onClose={() => setCreating(false)}
+          onSave={saveCut}
+          onSaved={(date) => {
+            setElegido(date)
+            setCreating(false)
+          }}
+        />
+      )}
     </ReportShell>
   )
 }

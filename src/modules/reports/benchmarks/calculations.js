@@ -117,14 +117,27 @@ export function describeRanking(rows, networkLabel) {
  * SQL de plantilla para cargar el próximo corte a mano: cada NULL hay que reemplazarlo
  * por los seguidores; si se olvida alguno, Supabase rechaza el insert (columna NOT NULL).
  */
-export function buildNextCutSql(rows, today = new Date()) {
+/** Retails conocidos (los ya cargados; si no hay datos, la lista por defecto). */
+export function listRetails(rows) {
+  const retails = [...new Set(rows.map((r) => r.retail))].sort()
+  return retails.length > 0 ? retails : DEFAULT_RETAILS
+}
+
+/** Próximo corte sugerido: el día 1 del mes actual, o del siguiente si ese ya existe. */
+export function suggestCutDate(rows, today = new Date()) {
   const existing = new Set(rows.map((r) => r.date))
   const first = (d) => format(d, 'yyyy-MM-01')
-  let date = first(today)
-  if (existing.has(date)) date = first(new Date(today.getFullYear(), today.getMonth() + 1, 1))
+  const date = first(today)
+  return existing.has(date) ? first(new Date(today.getFullYear(), today.getMonth() + 1, 1)) : date
+}
 
-  const retails = [...new Set(rows.map((r) => r.retail))].sort()
-  const names = retails.length > 0 ? retails : DEFAULT_RETAILS
+/**
+ * SQL de plantilla para cargar el próximo corte a mano: cada NULL hay que reemplazarlo
+ * por los seguidores; si se olvida alguno, Supabase rechaza el insert (columna NOT NULL).
+ */
+export function buildNextCutSql(rows, today = new Date()) {
+  const date = suggestCutDate(rows, today)
+  const names = listRetails(rows)
 
   const values = PLATFORMS.flatMap((p) => [
     `  -- ${p.label.toUpperCase()}`,

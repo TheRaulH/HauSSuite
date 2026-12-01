@@ -9,6 +9,17 @@ function explainError(error) {
   return error?.message || 'No se pudieron cargar los datos.'
 }
 
+function explainWriteError(error) {
+  if (error?.code === '42501') {
+    return 'Supabase no deja guardar desde la app: falta una política (RLS) de INSERT y UPDATE en retail_followers.'
+  }
+  if (error?.code === '42P10' || error?.code === '23505') {
+    return 'La tabla retail_followers necesita la restricción única (analysis_date, retail_name, platform).'
+  }
+  if (error?.code === '23502') return 'Hay un seguidor vacío: todos los datos que se guardan deben tener un número.'
+  return error?.message || 'No se pudo guardar el cierre.'
+}
+
 /** Seguidores por retail, red social y corte (tabla) + total consolidado por retail (vista). */
 export function useBenchmarks() {
   const [state, setState] = useState({ rows: [], consolidated: [], loading: true, error: null })
@@ -58,5 +69,26 @@ export function useBenchmarks() {
     setReloadKey((k) => k + 1)
   }, [])
 
-  return { ...state, reload }
+  /**
+   * Guarda (o corrige) un cierre completo. Usa el mismo ON CONFLICT que el SQL manual:
+   * si ya existe el dato de ese retail, red y fecha, se actualiza el número.
+   */
+  const saveCut = useCallback(async (date, entries) => {
+    const payload = entries.map((e) => ({
+      analysis_date: date,
+      retail_name: e.retail,
+      platform: e.platform,
+      followers: e.followers,
+    }))
+    const { error } = await supabase
+      .from('retail_followers')
+      .upsert(payload, { onConflict: 'analysis_date,retail_name,platform' })
+    if (error) {
+      console.error('Guardar cierre:', error)
+      throw new Error(explainWriteError(error))
+    }
+    setReloadKey((k) => k + 1)
+  }, [])
+
+  return { ...state, reload, saveCut }
 }
