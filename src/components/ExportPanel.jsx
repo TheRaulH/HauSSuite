@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Archive, LoaderCircle } from 'lucide-react'
+import { Card, StepHeading, btnPrimary } from '../suite/ui'
 import { exportImagesAsZip } from '../utils/zipGenerator'
 
 export default function ExportPanel({ images }) {
@@ -21,21 +23,24 @@ export default function ExportPanel({ images }) {
   }
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg p-4 flex flex-col gap-3">
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <div>
-          <h3 className="font-medium text-gray-800">Listo para descargar</h3>
-          <p className="text-sm text-gray-500">{images.length} imágenes generadas</p>
-        </div>
-        <button
-          type="button"
-          onClick={handleExport}
-          disabled={isExporting}
-          className="px-4 py-2 text-sm rounded-md bg-green-600 text-white hover:bg-green-700 disabled:opacity-50"
-        >
-          {isExporting ? 'Preparando ZIP...' : 'Descargar ZIP'}
-        </button>
-      </div>
+    <Card aria-label="Descargar" className="ring-2 ring-haus-olive/30">
+      <StepHeading
+        title="Listo para descargar"
+        hint={`${images.length} imágenes generadas`}
+        aside={
+          <button type="button" onClick={handleExport} disabled={isExporting} className={btnPrimary}>
+            {isExporting ? (
+              <>
+                <LoaderCircle size={16} className="animate-spin" aria-hidden /> Preparando ZIP...
+              </>
+            ) : (
+              <>
+                <Archive size={16} aria-hidden /> Descargar ZIP
+              </>
+            )}
+          </button>
+        }
+      />
 
       <div className="flex gap-2 overflow-x-auto py-1">
         {images.slice(0, 24).map((img, i) => (
@@ -44,17 +49,17 @@ export default function ExportPanel({ images }) {
             src={img.dataUrl}
             alt={img.fileName}
             title={img.fileName}
-            className="w-32 h-32 object-cover rounded border border-gray-200 flex-shrink-0"
+            className="w-32 h-32 object-contain bg-haus-cream rounded-2xl border border-haus-sky flex-shrink-0"
           />
         ))}
         {images.length > 24 && (
-          <div className="w-32 h-32 flex items-center justify-center text-xs text-gray-400 flex-shrink-0 border border-dashed border-gray-200 rounded">
+          <div className="w-32 h-32 flex items-center justify-center text-sm font-medium text-haus-blue flex-shrink-0 border-2 border-dashed border-haus-sky bg-haus-cream/60 rounded-2xl">
             +{images.length - 24}
           </div>
         )}
       </div>
 
-      {error && <p className="text-sm text-red-500">{error}</p>}
-    </div>
+      {error && <p className="text-sm text-red-600">{error}</p>}
+    </Card>
   )
 }

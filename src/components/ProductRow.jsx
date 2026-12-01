@@ -1,11 +1,12 @@
 import { useState } from 'react'
+import { ImageOff, Trash2 } from 'lucide-react'
 import { validateProduct, esCombo, tieneRegalo } from '../utils/productModel'
 
 const inputClass =
-  'w-full text-sm border border-transparent bg-transparent focus:bg-white focus:border-purple-300 rounded px-1.5 py-0.5 outline-none'
+  'w-full text-sm border border-transparent bg-transparent hover:border-gray-200 focus:bg-white focus:border-haus-blue focus:ring-2 focus:ring-haus-blue/20 rounded-lg px-1.5 py-1 outline-none transition'
 
 const miniInputClass =
-  'w-full text-xs border border-transparent bg-transparent focus:bg-white focus:border-purple-300 rounded px-1 py-0.5 outline-none'
+  'w-full text-xs border border-transparent bg-transparent hover:border-gray-200 focus:bg-white focus:border-haus-blue focus:ring-2 focus:ring-haus-blue/20 rounded-lg px-1.5 py-0.5 outline-none transition'
 
 export default function ProductRow({ product, onUpdate, onDelete, onToggleSelect }) {
   const { valido } = validateProduct(product)
@@ -26,10 +27,12 @@ export default function ProductRow({ product, onUpdate, onDelete, onToggleSelect
   }
 
   return (
-    <tr className={`border-b border-gray-100 ${!valido ? 'bg-red-50' : 'hover:bg-gray-50'}`}>
+    <tr className={`border-b border-haus-sky/60 ${!valido ? 'bg-haus-orange/10' : 'hover:bg-haus-cream/70'}`}>
       <td className="px-2 py-2 align-top">
         <input
           type="checkbox"
+          className="accent-haus-blue mt-1.5"
+          aria-label={`Seleccionar ${product.nombre}`}
           checked={product.seleccionado}
           onChange={() => onToggleSelect(product.id)}
         />
@@ -44,7 +47,7 @@ export default function ProductRow({ product, onUpdate, onDelete, onToggleSelect
         />
         {combo && (
           <input
-            className={`${miniInputClass} mt-1 text-purple-600`}
+            className={`${miniInputClass} mt-1 text-haus-blue bg-haus-sky/40`}
             value={product.codigo2 ?? ''}
             placeholder="código 2 —"
             onChange={(e) => handleTextChange('codigo2', e.target.value)}
@@ -53,7 +56,7 @@ export default function ProductRow({ product, onUpdate, onDelete, onToggleSelect
         )}
         {regalo && (
           <input
-            className={`${miniInputClass} mt-1 text-orange-600`}
+            className={`${miniInputClass} mt-1 text-haus-blue bg-haus-sand/50`}
             value={product.regaloCodigo ?? ''}
             placeholder="código regalo —"
             onChange={(e) => handleTextChange('regaloCodigo', e.target.value)}
@@ -78,7 +81,7 @@ export default function ProductRow({ product, onUpdate, onDelete, onToggleSelect
         />
         {combo && (
           <input
-            className={`${miniInputClass} mt-1 text-purple-600`}
+            className={`${miniInputClass} mt-1 text-haus-blue bg-haus-sky/40`}
             value={product.nombre2 ?? ''}
             placeholder="+ 2º producto del combo"
             onChange={(e) => handleTextChange('nombre2', e.target.value)}
@@ -87,7 +90,7 @@ export default function ProductRow({ product, onUpdate, onDelete, onToggleSelect
         )}
         {regalo && (
           <input
-            className={`${miniInputClass} mt-1 text-orange-600`}
+            className={`${miniInputClass} mt-1 text-haus-blue bg-haus-sand/50`}
             value={product.regaloNombre ?? ''}
             placeholder="+ regalo"
             onChange={(e) => handleTextChange('regaloNombre', e.target.value)}
@@ -100,7 +103,7 @@ export default function ProductRow({ product, onUpdate, onDelete, onToggleSelect
               <button
                 type="button"
                 onClick={() => setShowCombo(true)}
-                className="text-[11px] text-purple-500 hover:underline"
+                className="text-[11px] font-medium text-haus-blue hover:underline"
               >
                 + Combo
               </button>
@@ -109,7 +112,7 @@ export default function ProductRow({ product, onUpdate, onDelete, onToggleSelect
               <button
                 type="button"
                 onClick={() => setShowRegalo(true)}
-                className="text-[11px] text-orange-500 hover:underline"
+                className="text-[11px] font-medium text-haus-blue hover:underline"
               >
                 + Regalo
               </button>
@@ -120,7 +123,7 @@ export default function ProductRow({ product, onUpdate, onDelete, onToggleSelect
       <td className="px-2 py-2 w-24 align-top">
         <input
           type="number"
-          className={inputClass}
+          className={`${inputClass} font-semibold text-haus-blue`}
           value={product.precio ?? ''}
           onChange={(e) => handleNumberChange('precio', e.target.value)}
         />
@@ -153,9 +156,11 @@ export default function ProductRow({ product, onUpdate, onDelete, onToggleSelect
         <button
           type="button"
           onClick={() => onDelete(product.id)}
-          className="text-gray-400 hover:text-red-500 text-sm"
+          className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs text-gray-500 hover:bg-red-50 hover:text-red-600 transition-colors"
+          title="Eliminar producto"
+          aria-label={`Eliminar ${product.nombre}`}
         >
-          Eliminar
+          <Trash2 size={14} aria-hidden /> Eliminar
         </button>
       </td>
     </tr>
@@ -164,10 +169,10 @@ export default function ProductRow({ product, onUpdate, onDelete, onToggleSelect
 
 function Thumb({ src, title }) {
   return src ? (
-    <img src={src} alt="" title={title} className="w-8 h-8 object-cover rounded border border-gray-200" />
+    <img src={src} alt="" title={title} className="w-9 h-9 object-contain bg-white rounded-lg border border-haus-sky" />
   ) : (
-    <span title={title} className="text-amber-500">
-      ⚠
+    <span title={`${title}: falta`} className="w-9 h-9 rounded-lg bg-haus-orange/10 text-haus-orange flex items-center justify-center">
+      <ImageOff size={16} aria-hidden />
     </span>
   )
 }

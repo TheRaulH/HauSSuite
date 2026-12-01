@@ -1,4 +1,6 @@
+import { Check, LayoutTemplate } from 'lucide-react';
 import { FORMATS } from '../utils/templateModel';
+import { Card, StepHeading, EmptyBox, Chip } from '../suite/ui';
 
 const THUMB_SCALE = 0.2;
 
@@ -9,81 +11,91 @@ export default function DesignSelector({
   selectedFormatIds,
   onToggleFormat,
   previewProduct,
+  step,
 }) {
   if (designs.length === 0) {
     return (
-      <div className="text-center text-gray-400 text-sm py-10 border border-dashed border-gray-200 rounded-lg">
-        Todavía no hay diseños definidos — agrégalos en
-        src/templates/definitions.js.{' '}
-      </div>
+      <EmptyBox icon={LayoutTemplate}>
+        Todavía no hay diseños definidos — agrégalos en src/templates/definitions.js.
+      </EmptyBox>
     );
   }
 
   const selectedDesign = designs.find((d) => d.id === selectedDesignId);
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg p-4 flex flex-col gap-4">
-      {' '}
-      <div>
-        {' '}
-        <h3 className="font-medium text-gray-800 mb-2">Diseño</h3>
-        ```
-        <div className="flex flex-wrap gap-3">
-          {designs.map((design) => {
-            const previewFormat =
-              design.formatos.square ?? Object.values(design.formatos)[0];
+    <Card aria-label="Diseño y formatos">
+      <StepHeading
+        step={step}
+        title="Diseño"
+        hint="Elige la plantilla, los formatos a generar y revisa la vista previa."
+        aside={selectedDesign && <Chip tone="sand">{selectedDesign.nombre}</Chip>}
+      />
 
-            const isSelected = design.id === selectedDesignId;
+      <div className="flex flex-wrap gap-3" role="radiogroup" aria-label="Diseños disponibles">
+        {designs.map((design) => {
+          const previewFormat =
+            design.formatos.square ?? Object.values(design.formatos)[0];
 
-            return (
-              <button
-                key={design.id}
-                type="button"
-                onClick={() => onSelectDesign(design.id)}
-                className={`border rounded-lg overflow-hidden flex flex-col text-left transition-colors ${
-                  isSelected
-                    ? 'border-purple-500 ring-2 ring-purple-200'
-                    : 'border-gray-200 hover:border-gray-300'
-                }`}
+          const isSelected = design.id === selectedDesignId;
+
+          return (
+            <button
+              key={design.id}
+              type="button"
+              role="radio"
+              aria-checked={isSelected}
+              onClick={() => onSelectDesign(design.id)}
+              className={`relative border-2 rounded-2xl rounded-bl-none overflow-hidden flex flex-col text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-haus-blue/40 ${
+                isSelected
+                  ? 'border-haus-blue bg-white'
+                  : 'border-haus-sky bg-white hover:border-haus-blue/50'
+              }`}
+            >
+              <div
+                style={{
+                  width: previewFormat.width * THUMB_SCALE,
+                  height: previewFormat.height * THUMB_SCALE,
+                  overflow: 'hidden',
+                }}
+                className="bg-haus-cream"
               >
                 <div
                   style={{
-                    width: previewFormat.width * THUMB_SCALE,
-                    height: previewFormat.height * THUMB_SCALE,
-                    overflow: 'hidden',
+                    transform: `scale(${THUMB_SCALE})`,
+                    transformOrigin: 'top left',
                   }}
-                  className="bg-gray-100"
                 >
-                  <div
-                    style={{
-                      transform: `scale(${THUMB_SCALE})`,
-                      transformOrigin: 'top left',
-                    }}
-                  >
-                    <previewFormat.Component
-                      product={previewProduct}
-                      image={previewProduct?.imagen}
-                    />
-                  </div>
+                  <previewFormat.Component
+                    product={previewProduct}
+                    image={previewProduct?.imagen}
+                  />
                 </div>
+              </div>
 
-                <p
-                  className="text-sm font-medium text-gray-700 px-2 py-1.5 truncate"
-                  title={design.nombre}
-                >
-                  {design.nombre}
-                </p>
-              </button>
-            );
-          })}
-        </div>
+              {isSelected && (
+                <span className="absolute top-2 right-2 w-6 h-6 rounded-full bg-haus-blue text-white flex items-center justify-center">
+                  <Check size={14} aria-hidden />
+                </span>
+              )}
+
+              <p
+                className={`text-sm px-3 py-2 truncate ${isSelected ? 'font-semibold text-haus-blue' : 'font-medium text-gray-700'}`}
+                title={design.nombre}
+              >
+                {design.nombre}
+              </p>
+            </button>
+          );
+        })}
       </div>
+
       {selectedDesign && (
         <>
           <div>
-            <h3 className="font-medium text-gray-800 mb-2">
+            <h4 className="font-medium text-gray-800 mb-2 text-sm">
               Formatos a generar
-            </h3>
+            </h4>
 
             <div className="flex flex-wrap gap-2">
               {FORMATS.map((format) => {
@@ -93,12 +105,12 @@ export default function DesignSelector({
                 return (
                   <label
                     key={format.id}
-                    className={`flex items-center gap-2 px-3 py-1.5 text-sm rounded-md border transition-colors ${
+                    className={`flex items-center gap-1.5 px-4 py-1.5 text-sm rounded-full border-2 transition-colors focus-within:ring-2 focus-within:ring-haus-blue/40 ${
                       !available
-                        ? 'opacity-40 cursor-not-allowed border-gray-200 text-gray-400'
+                        ? 'opacity-40 cursor-not-allowed border-transparent bg-haus-cream text-gray-400'
                         : isChecked
-                          ? 'bg-purple-600 text-white border-purple-600 cursor-pointer'
-                          : 'border-gray-300 text-gray-600 hover:bg-gray-50 cursor-pointer'
+                          ? 'border-haus-blue bg-haus-blue text-white font-medium cursor-pointer'
+                          : 'border-transparent bg-haus-cream text-gray-600 hover:bg-haus-sky cursor-pointer'
                     }`}
                   >
                     <input
@@ -106,8 +118,9 @@ export default function DesignSelector({
                       checked={isChecked}
                       disabled={!available}
                       onChange={() => onToggleFormat(format.id)}
-                      className="hidden"
+                      className="sr-only"
                     />
+                    {isChecked && <Check size={14} aria-hidden />}
                     {format.label}
                   </label>
                 );
@@ -117,9 +130,9 @@ export default function DesignSelector({
 
           {selectedFormatIds.length > 0 && (
             <div>
-              <h3 className="font-medium text-gray-800 mb-3">Vista previa</h3>
+              <h4 className="font-medium text-gray-800 mb-2 text-sm">Vista previa</h4>
 
-              <div className="bg-gray-100 border border-gray-200 rounded-lg p-6">
+              <div className="bg-haus-sky/40 border border-haus-sky rounded-3xl rounded-bl-none p-6">
                 <div className="flex flex-wrap items-start justify-center gap-8">
                   {selectedFormatIds.map((formatId) => {
                     const format = FORMATS.find((f) => f.id === formatId);
@@ -141,9 +154,7 @@ export default function DesignSelector({
                         key={formatId}
                         className="flex flex-col items-center gap-2"
                       >
-                        <div className="text-xs font-medium text-gray-500">
-                          {format.label}
-                        </div>
+                        <Chip tone="blue">{format.label}</Chip>
 
                         <div
                           className="bg-white shadow-md overflow-hidden"
@@ -175,6 +186,6 @@ export default function DesignSelector({
           )}
         </>
       )}
-    </div>
+    </Card>
   );
 }
