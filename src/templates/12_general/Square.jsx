@@ -298,14 +298,14 @@ const obtenerRegaloRefrigerador = (nombre) => {
     return {
       tipo: 'microondas',
       imagen: '/templates/12_general/microondas.png',
-      mensaje: '¡Microondas de regalo!',
+      mensaje: '¡Incluye un microondas digital Westinghouse de 20 L!',
     };
   }
 
   return {
     tipo: 'soporte',
     imagen: '/templates/12_general/soporte.png',
-    mensaje: '¡Soporte de regalo!',
+    mensaje: 'Incluye un organizador magnético de regalo ',
   };
 };
 
