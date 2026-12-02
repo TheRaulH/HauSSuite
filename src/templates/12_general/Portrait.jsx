@@ -368,7 +368,7 @@ const obtenerTextoRegalo = (codigo, nombre) => {
 
   //TELEVISOR
   if (nombreLimpio.startsWith('TELEVISORs')) {
-    return 'Por la compra de tu televisor llévate tu soporte de regalo';
+    return 'Compra tu TV y llévate un sofá o barra de sonido a precio especial';
   } 
 
   //COMPUTADORA 
