@@ -381,6 +381,11 @@ const obtenerTextoRegalo = (codigo, nombre) => {
     return 'Por la compra de tu cocina llévate una bandeja de regalo';
   }
 
+  //JEEP || CUADRATRAC 
+  if (nombreLimpio.startsWith('JEEP') || nombreLimpio.startsWith('CUADRATRAC')) {
+    return 'Autos a batería con 50% de descuento';
+  }
+
   // LAVADORAS CON PLANCHA DE REGALO
   if (nombreLimpio.startsWith('LAVADORA')) {
     const regalo = obtenerRegaloLavadora(nombre);
@@ -447,7 +452,7 @@ export default function Square({ product, image }) {
           style={{
             position: 'absolute',
             left: 450,
-            top: 810,
+            top: 780,
             width: 350,
             height: 180,
             display: 'flex',
