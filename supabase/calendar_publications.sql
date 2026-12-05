@@ -12,7 +12,7 @@ create table if not exists public.publications (
   scheduled_date date not null,
   is_published   boolean not null default false,
   published_at   timestamptz,
-  status         text not null default 'draft'  check (status in ('draft', 'review', 'ready')),
+  status         text not null default 'draft'  check (status in ('draft', 'review', 'changes', 'ready')),
   extra_fields   jsonb not null default '{}'::jsonb,
   created_at     timestamptz not null default now(),
   updated_at     timestamptz not null default now(),
@@ -51,16 +51,7 @@ create trigger publications_before_write
   for each row execute function public.publications_before_write();
 
 -- Seguridad (RLS).
--- ATENCIÓN: HauSSuite no tiene login, así que esta política deja leer/escribir
--- a cualquiera que tenga la anon key (que viaja en el JS público de la web).
--- Sirve mientras la suite sea de uso interno; si la URL es pública, conviene
--- agregar Supabase Auth y cambiar "anon" por "authenticated".
+-- La tabla queda cerrada (RLS activada y sin políticas). Las políticas, el login y
+-- el responsable de cada publicación se crean en auth_usuarios.sql: ejecútalo
+-- justo después de este archivo.
 alter table public.publications enable row level security;
-
-drop policy if exists "publications_acceso_total" on public.publications;
-create policy "publications_acceso_total"
-  on public.publications
-  for all
-  to anon, authenticated
-  using (true)
-  with check (true);

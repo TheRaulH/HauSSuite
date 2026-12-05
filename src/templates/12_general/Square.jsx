@@ -47,8 +47,7 @@ const MARCAS = {
   SG: 'SAMSUNG',
   EL: 'ELECTROLUX',
   AM: 'AIR MONSTER',
-  SY: 'SONY',
-  KA: 'KARCHER',
+  SY: 'SONY'
   // LG: 'LG', SAM: 'SAMSUNG', PHI: 'PHILIPS', ...
 };
 
@@ -343,10 +342,6 @@ const obtenerRegaloLavadora = (nombre) => {
   };
 };
 
-const PRODUCTOS_SIN_MENSAJE = [
-  'PARLANTE JBL FLIP 7 C/AZUL',
-];
-
 const obtenerTextoRegalo = (codigo, nombre) => {
   const codigoLimpio = codigo?.trim().toUpperCase() || '';
   const nombreLimpio = nombre?.trim().toUpperCase() || '';
@@ -408,8 +403,8 @@ const obtenerTextoRegalo = (codigo, nombre) => {
   }
 
   //TELEVISOR
-  if (nombreLimpio.startsWith('TELEVISOR')) {
-    return 'Compra tu TV y llévate un sofá o barra de sonido a precio especial';
+  if (nombreLimpio.startsWith('TELEVISORs')) {
+    return 'Por la compra de tu televisor llévate tu soporte de regalo';
   }
 
   //COMPUTADORA 
@@ -420,16 +415,6 @@ const obtenerTextoRegalo = (codigo, nombre) => {
   //COCINA
   if (nombreLimpio.startsWith('COCINA')) {
     return 'Por la compra de tu cocina llévate una bandeja de regalo';
-  }
-
-  //JEEP || CUADRATRAC || MERCEDES
-  if (nombreLimpio.startsWith('JEEP') || nombreLimpio.startsWith('CUADRATRAC') || nombreLimpio.startsWith('MERCEDES')) {
-    return 'Autos a batería con 50% de descuento';
-  }
-
-  //PICINA
-  if (nombreLimpio.startsWith('ALETAS') || nombreLimpio.startsWith('CESTO INFLABLE') || nombreLimpio.startsWith('FLOTADOR') || nombreLimpio.startsWith('GAFAS') || nombreLimpio.startsWith('GORRO') || nombreLimpio.startsWith('MASCARA') || nombreLimpio.startsWith('MUÑECO INFLABLE') || nombreLimpio.startsWith('PISCINA INFLABLE') || nombreLimpio.startsWith('CENTRO DE JUEGO')) {
-    return '30% OFF EN ARTICULOS PARA PISCINA';
   }
 
   // LAVADORAS CON PLANCHA DE REGALO
@@ -498,7 +483,7 @@ export default function Square({ product, image }) {
           style={{
             position: 'absolute',
             left: 450,
-            top: 780,
+            top: 810,
             width: 350,
             height: 180,
             display: 'flex',

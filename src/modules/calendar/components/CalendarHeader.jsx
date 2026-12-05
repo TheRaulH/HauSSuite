@@ -1,10 +1,16 @@
-import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
+import { CalendarDays, ChevronLeft, ChevronRight, Columns3, Plus } from 'lucide-react'
 import { monthName, yearLabel } from '../dateHelpers'
+import { ASSIGNEE_FILTERS } from '../calendarConfig'
+
+const VIEWS = [
+  { id: 'calendar', label: 'Calendario', Icon: CalendarDays },
+  { id: 'kanban', label: 'Kanban', Icon: Columns3 },
+]
 
 const navButton =
   'w-9 h-9 rounded-full border border-gray-300 bg-white text-gray-600 hover:bg-haus-sky hover:text-haus-blue flex items-center justify-center'
 
-export default function CalendarHeader({ month, onPrev, onNext, onToday, onCreate }) {
+export default function CalendarHeader({ month, onPrev, onNext, onToday, onCreate, assigneeFilter, onAssigneeFilter, view, onView }) {
   return (
     <div className="flex items-center justify-between flex-wrap gap-3">
       <div className="flex items-center gap-2">
@@ -30,15 +36,50 @@ export default function CalendarHeader({ month, onPrev, onNext, onToday, onCreat
         </button>
       </div>
 
-      {/* Forma de marca: rectángulo con tres esquinas redondeadas y una recta */}
-      <button
-        type="button"
-        onClick={onCreate}
-        className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-haus-blue hover:opacity-90 rounded-full rounded-bl-none"
-      >
-        <Plus size={16} />
-        Nueva publicación
-      </button>
+      <div className="flex items-center gap-3 flex-wrap">
+        <div role="group" aria-label="Cambiar de vista" className="inline-flex rounded-full border border-gray-300 bg-white overflow-hidden">
+          {VIEWS.map(({ id, label, Icon }) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={view === id}
+              onClick={() => onView(id)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-sm ${
+                view === id ? 'bg-haus-blue text-white' : 'text-gray-600 hover:bg-haus-sky hover:text-haus-blue'
+              }`}
+            >
+              <Icon size={15} aria-hidden />
+              {label}
+            </button>
+          ))}
+        </div>
+
+        <div role="group" aria-label="Filtrar por responsable" className="inline-flex rounded-full border border-gray-300 bg-white overflow-hidden">
+          {ASSIGNEE_FILTERS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              aria-pressed={assigneeFilter === f.id}
+              onClick={() => onAssigneeFilter(f.id)}
+              className={`px-3 py-1.5 text-sm ${
+                assigneeFilter === f.id ? 'bg-haus-blue text-white' : 'text-gray-600 hover:bg-haus-sky hover:text-haus-blue'
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Forma de marca: rectángulo con tres esquinas redondeadas y una recta */}
+        <button
+          type="button"
+          onClick={onCreate}
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-haus-blue hover:opacity-90 rounded-full rounded-bl-none"
+        >
+          <Plus size={16} />
+          Nueva publicación
+        </button>
+      </div>
     </div>
   )
 }

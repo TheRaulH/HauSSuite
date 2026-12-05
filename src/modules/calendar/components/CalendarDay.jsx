@@ -7,7 +7,7 @@ import PublicationCard from './PublicationCard'
 
 const MAX_VISIBLE = 3
 
-export default function CalendarDay({ date, month, publications, onCreate, onOpen, onTogglePublished }) {
+export default function CalendarDay({ date, month, publications, onCreate, onOpen, onTogglePublished, onClaim }) {
   const dateKey = toDateKey(date)
   const { setNodeRef, isOver } = useDroppable({ id: dateKey })
   const [expanded, setExpanded] = useState(false)
@@ -49,7 +49,13 @@ export default function CalendarDay({ date, month, publications, onCreate, onOpe
 
       <div className="flex flex-col gap-1">
         {visible.map((p) => (
-          <PublicationCard key={p.id} publication={p} onOpen={onOpen} onTogglePublished={onTogglePublished} />
+          <PublicationCard
+            key={p.id}
+            publication={p}
+            onOpen={onOpen}
+            onTogglePublished={onTogglePublished}
+            onClaim={onClaim}
+          />
         ))}
       </div>
 

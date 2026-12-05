@@ -4,7 +4,17 @@ import { WEEKDAYS, toDateKey } from '../dateHelpers'
 import CalendarDay from './CalendarDay'
 import { PublicationCardView } from './PublicationCard'
 
-export default function CalendarGrid({ days, month, byDay, items, onMove, onCreate, onOpen, onTogglePublished }) {
+export default function CalendarGrid({
+  days,
+  month,
+  byDay,
+  items,
+  onMove,
+  onCreate,
+  onOpen,
+  onTogglePublished,
+  onClaim,
+}) {
   const [activeId, setActiveId] = useState(null)
 
   // distance/delay: un clic normal abre la tarjeta; solo arrastra si realmente se mueve (ratón)
@@ -50,6 +60,7 @@ export default function CalendarGrid({ days, month, byDay, items, onMove, onCrea
                 onCreate={onCreate}
                 onOpen={onOpen}
                 onTogglePublished={onTogglePublished}
+                onClaim={onClaim}
               />
             ))}
           </div>
