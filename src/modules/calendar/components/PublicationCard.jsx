@@ -1,9 +1,16 @@
 import { useDraggable } from '@dnd-kit/core'
-import { Check, GalleryHorizontal, Image, Video } from 'lucide-react'
+import { Check, GalleryHorizontal, Image, UserPlus, Video } from 'lucide-react'
+import Avatar from '../../../auth/Avatar'
+import { useAuth } from '../../../auth/AuthContext'
+import { useTeam } from '../../../auth/TeamContext'
 import { PRIORITY_BY_ID, PURPOSE_BY_ID, STATUS_BY_ID } from '../calendarConfig'
 
 /** Aspecto de la tarjeta (sin lógica de arrastre; se reutiliza en el DragOverlay). */
-export function PublicationCardView({ publication: p, onTogglePublished, isOverlay = false }) {
+export function PublicationCardView({ publication: p, onTogglePublished, onClaim, isOverlay = false }) {
+  const { user } = useAuth()
+  const { byId } = useTeam()
+  const assignee = p.assigned_to ? byId[p.assigned_to] : null
+  const mine = Boolean(user && p.assigned_to === user.id)
   const priority = PRIORITY_BY_ID[p.priority]
   const status = STATUS_BY_ID[p.status]
   const TypeIcon = p.post_type === 'video' ? Video : Image
@@ -38,6 +45,32 @@ export function PublicationCardView({ publication: p, onTogglePublished, isOverl
         <span className="truncate text-xs font-medium text-gray-800" title={p.title}>
           {p.title}
         </span>
+
+        {p.assigned_to ? (
+          <span className="ml-auto shrink-0" title={`Responsable: ${assignee?.full_name ?? 'ex integrante del equipo'}${mine ? ' (tú)' : ''}`}>
+            <Avatar name={assignee?.full_name ?? '?'} size={20} tone={mine ? 'blue' : 'sand'} />
+          </span>
+        ) : (
+          !p.is_published &&
+          onClaim && (
+            <button
+              type="button"
+              aria-label="Me encargo yo de esta publicación"
+              title="Me encargo yo"
+              // Evita que el arrastre empiece al tocar el botón
+              onPointerDown={(e) => e.stopPropagation()}
+              onMouseDown={(e) => e.stopPropagation()}
+              onTouchStart={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation()
+                onClaim(p)
+              }}
+              className="ml-auto flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-dashed border-gray-300 text-gray-400 outline-none hover:border-haus-blue hover:bg-haus-sky hover:text-haus-blue focus-visible:ring-2 focus-visible:ring-haus-blue/40"
+            >
+              <UserPlus size={11} aria-hidden />
+            </button>
+          )
+        )}
       </div>
 
       <div className="flex items-center gap-1 flex-wrap">
@@ -72,7 +105,7 @@ export function PublicationCardView({ publication: p, onTogglePublished, isOverl
   )
 }
 
-export default function PublicationCard({ publication, onOpen, onTogglePublished }) {
+export default function PublicationCard({ publication, onOpen, onTogglePublished, onClaim }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: publication.id,
     data: { publication },
@@ -89,7 +122,7 @@ export default function PublicationCard({ publication, onOpen, onTogglePublished
       }}
       className={`touch-manipulation ${isDragging ? 'opacity-30' : ''}`}
     >
-      <PublicationCardView publication={publication} onTogglePublished={onTogglePublished} />
+      <PublicationCardView publication={publication} onTogglePublished={onTogglePublished} onClaim={onClaim} />
     </div>
   )
 }

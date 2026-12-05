@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react'
+import { AuthProvider } from './auth/AuthContext'
+import AuthGate from './auth/AuthGate'
+import { TeamProvider } from './auth/TeamContext'
 import { CatalogProvider } from './suite/CatalogContext'
 import { useHashRoute } from './suite/useHashRoute'
 import { TOOLS } from './suite/tools'
@@ -11,7 +14,7 @@ import HomePage from './suite/HomePage'
  * Las herramientas ya visitadas se mantienen montadas (ocultas) para no
  * perder su estado al cambiar de una a otra.
  */
-function App() {
+function Suite() {
   const path = useHashRoute()
   const active = TOOLS.find((t) => isToolPath(t, path)) ?? null
 
@@ -40,6 +43,22 @@ function App() {
         </main>
       </div>
     </CatalogProvider>
+  )
+}
+
+/**
+ * Todo HauSSuite va detrás del login: sin sesión se muestra la pantalla de acceso
+ * y la suite (con su catálogo y su equipo) ni siquiera se monta.
+ */
+function App() {
+  return (
+    <AuthProvider>
+      <AuthGate>
+        <TeamProvider>
+          <Suite />
+        </TeamProvider>
+      </AuthGate>
+    </AuthProvider>
   )
 }
 

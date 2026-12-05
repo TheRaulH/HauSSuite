@@ -1,6 +1,7 @@
 import { House } from 'lucide-react'
 import Wordmark from './Wordmark'
 import { isToolPath } from './matchTool'
+import UserMenu from '../auth/UserMenu'
 
 export default function Sidebar({ tools, activePath }) {
   // Modo Experto: azul de base, arena para lo activo. Forma de marca en los ítems:
@@ -42,6 +43,8 @@ export default function Sidebar({ tools, activePath }) {
           )
         })}
       </nav>
+
+      <UserMenu />
     </aside>
   )
 }

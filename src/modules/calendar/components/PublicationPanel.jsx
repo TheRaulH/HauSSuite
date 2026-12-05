@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Trash2, X } from 'lucide-react'
+import { Trash2, UserMinus, UserPlus, X } from 'lucide-react'
+import Avatar from '../../../auth/Avatar'
+import { useAuth } from '../../../auth/AuthContext'
+import { useTeam } from '../../../auth/TeamContext'
 import {
   POST_SUBTYPES,
   POST_TYPES,
@@ -79,11 +82,161 @@ function Segmented({ options, value, onChange }) {
 }
 
 /**
+ * Responsable de la publicación.
+ *  · Al crear: quien crea puede quedarse con la tarea (un admin puede elegir a cualquiera).
+ *  · Al editar: tomar / soltar al instante (no espera al botón Guardar, para que dos
+ *    personas no se pisen); un admin puede reasignar.
+ */
+function AssigneeSection({ publication, newAssignee, onNewAssignee, onClaim, onRelease, onAssign }) {
+  const { user, isAdmin } = useAuth()
+  const { team, byId } = useTeam()
+  const [busy, setBusy] = useState(false)
+
+  const assignedTo = publication?.assigned_to ?? null
+  const assignee = assignedTo ? byId[assignedTo] : null
+  const mine = Boolean(user && assignedTo === user.id)
+  const boxClass =
+    'md:col-span-2 flex flex-wrap items-center justify-between gap-3 rounded-2xl rounded-bl-none border border-haus-sky bg-haus-cream/60 px-4 py-3'
+  const actionClass =
+    'inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-haus-blue/40 disabled:opacity-50'
+
+  async function run(action) {
+    setBusy(true)
+    await action()
+    setBusy(false)
+  }
+
+  // Crear
+  if (!publication) {
+    return (
+      <section className={boxClass} aria-label="Responsable">
+        <div>
+          <h3 className="text-sm font-medium text-gray-700">Responsable</h3>
+          <p className="text-xs text-gray-500">Quién va a hacer esta publicación.</p>
+        </div>
+        {isAdmin ? (
+          <select
+            value={newAssignee}
+            onChange={(e) => onNewAssignee(e.target.value)}
+            aria-label="Responsable"
+            className={`${inputClass} w-auto min-w-52`}
+          >
+            <option value="">Sin responsable</option>
+            {team.map((person) => (
+              <option key={person.id} value={person.id}>
+                {person.full_name}
+                {person.id === user?.id ? ' (yo)' : ''}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-700">
+            <input
+              type="checkbox"
+              checked={newAssignee === user?.id}
+              onChange={(e) => onNewAssignee(e.target.checked ? user.id : '')}
+            />
+            Me encargo yo
+          </label>
+        )}
+      </section>
+    )
+  }
+
+  // Editar
+  return (
+    <section className={boxClass} aria-label="Responsable">
+      <div className="flex min-w-0 items-center gap-3">
+        {assignedTo ? (
+          <>
+            <Avatar name={assignee?.full_name ?? '?'} size={36} tone={mine ? 'blue' : 'sand'} />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium text-gray-800">
+                {mine ? 'Tú te encargas' : (assignee?.full_name ?? 'Ex integrante del equipo')}
+              </p>
+              {publication.assigned_at && (
+                <p className="text-xs text-gray-500">
+                  Desde el {new Date(publication.assigned_at).toLocaleDateString('es-BO', { day: 'numeric', month: 'short' })}
+                </p>
+              )}
+            </div>
+          </>
+        ) : (
+          <div>
+            <p className="text-sm font-medium text-gray-700">Sin responsable</p>
+            <p className="text-xs text-gray-500">Nadie ha tomado esta publicación todavía.</p>
+          </div>
+        )}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        {isAdmin && (
+          <select
+            value={assignedTo ?? ''}
+            disabled={busy}
+            onChange={(e) => run(() => onAssign(publication.id, e.target.value || null))}
+            aria-label="Asignar a"
+            className={`${inputClass} w-auto min-w-48`}
+          >
+            <option value="">Sin responsable</option>
+            {team.map((person) => (
+              <option key={person.id} value={person.id}>
+                {person.full_name}
+                {person.id === user?.id ? ' (yo)' : ''}
+              </option>
+            ))}
+            {assignedTo && !team.some((person) => person.id === assignedTo) && (
+              <option value={assignedTo}>{assignee?.full_name ?? 'Ex integrante'} (inactivo)</option>
+            )}
+          </select>
+        )}
+
+        {!assignedTo && !isAdmin && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => run(() => onClaim(publication.id))}
+            className={`${actionClass} bg-haus-blue text-white hover:opacity-90`}
+          >
+            <UserPlus size={15} aria-hidden />
+            Me encargo yo
+          </button>
+        )}
+        {mine && !isAdmin && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => run(() => onRelease(publication.id))}
+            className={`${actionClass} border border-gray-300 text-gray-600 hover:bg-haus-sky hover:text-haus-blue`}
+          >
+            <UserMinus size={15} aria-hidden />
+            Dejar la tarea
+          </button>
+        )}
+        {assignedTo && !mine && !isAdmin && (
+          <p className="text-xs text-gray-500">Si necesitas tomarla, pídele que la suelte.</p>
+        )}
+      </div>
+    </section>
+  )
+}
+
+/**
  * Panel lateral para crear/editar una publicación.
  * `publication` = null → crear (con `defaultDate`).
  * Se monta con una `key` distinta por publicación, así el formulario siempre arranca limpio.
  */
-export default function PublicationPanel({ publication, defaultDate, onSave, onDelete, onClose }) {
+export default function PublicationPanel({
+  publication,
+  defaultDate,
+  onSave,
+  onDelete,
+  onClaim,
+  onRelease,
+  onAssign,
+  onClose,
+}) {
+  const [newAssignee, setNewAssignee] = useState('') // solo al crear
   const [form, setForm] = useState(() => buildForm(publication, defaultDate))
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
@@ -142,6 +295,9 @@ export default function PublicationPanel({ publication, defaultDate, onSave, onD
       is_published: form.is_published,
       status: form.status,
       extra_fields,
+      // El responsable de una publicación existente se cambia con tomar/soltar (no al guardar),
+      // para no pisar lo que otra persona haya hecho mientras este panel estaba abierto.
+      ...(isEditing ? {} : { assigned_to: newAssignee || null }),
     })
     setSaving(false)
   }
@@ -171,6 +327,15 @@ export default function PublicationPanel({ publication, defaultDate, onSave, onD
         </header>
 
         <div className="flex-1 overflow-y-auto px-6 py-5 grid gap-8 md:grid-cols-2 content-start">
+          <AssigneeSection
+            publication={publication}
+            newAssignee={newAssignee}
+            onNewAssignee={setNewAssignee}
+            onClaim={onClaim}
+            onRelease={onRelease}
+            onAssign={onAssign}
+          />
+
           {/* Estructura y estrategia */}
           <div className="flex flex-col gap-4">
             <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-400">Estructura y estrategia</h3>

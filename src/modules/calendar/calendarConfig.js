@@ -52,6 +52,13 @@ export const STATUSES = [
   { id: 'ready', label: 'Lista', chip: 'bg-haus-blue text-white' },
 ]
 
+/** Filtro por responsable del calendario. */
+export const ASSIGNEE_FILTERS = [
+  { id: 'all', label: 'Todas' },
+  { id: 'mine', label: 'Mis tareas' },
+  { id: 'free', label: 'Sin responsable' },
+]
+
 export const PRIORITY_BY_ID = Object.fromEntries(PRIORITIES.map((p) => [p.id, p]))
 export const PURPOSE_BY_ID = Object.fromEntries(PURPOSES.map((p) => [p.id, p]))
 export const STATUS_BY_ID = Object.fromEntries(STATUSES.map((s) => [s.id, s]))

@@ -7,8 +7,14 @@ function formatError(error) {
   if (error?.code === '42P01' || error?.code === 'PGRST205') {
     return 'La tabla "publications" no existe todavía. Ejecuta supabase/calendar_publications.sql en Supabase.'
   }
-  if (error?.code === '42501' || error?.code === 'PGRST301') {
-    return 'Sin permisos en Supabase para esta tabla. Revisa las políticas (RLS).'
+  if (error?.code === 'PGRST301' || error?.code === 'PGRST303') {
+    return 'Tu sesión venció. Cierra sesión y vuelve a entrar.'
+  }
+  if (error?.code === '42703') {
+    return 'Falta la columna de responsable. Ejecuta supabase/auth_usuarios.sql en Supabase.'
+  }
+  if (error?.code === '42501') {
+    return 'Sin permisos en Supabase para esta tabla. Revisa que tu cuenta esté activa y las políticas (RLS).'
   }
   return error?.message || 'Ocurrió un error inesperado.'
 }
@@ -108,6 +114,53 @@ export function usePublications(from, to) {
     [replaceItem]
   )
 
+  /**
+   * Cambia el responsable de una publicación (userId = null la deja libre).
+   * `onlyIfFree`: "tomarla" solo funciona si nadie la tiene todavía; el filtro va en la
+   * propia consulta, así si dos personas la toman a la vez, solo una se la queda.
+   * Las reglas de quién puede asignar a quién las hace cumplir la base (trigger).
+   */
+  const setAssignee = useCallback(
+    async (id, userId, { onlyIfFree = false } = {}) => {
+      const previous = itemsRef.current.find((p) => p.id === id)
+      if (!previous) return null
+
+      setError(null)
+      replaceItem(id, {
+        ...previous,
+        assigned_to: userId,
+        assigned_at: userId ? new Date().toISOString() : null,
+      })
+
+      let query = supabase.from(TABLE).update({ assigned_to: userId }).eq('id', id)
+      if (onlyIfFree) query = query.is('assigned_to', null)
+      const { data: rows, error: updateError } = await query.select()
+
+      if (updateError) {
+        console.error(updateError)
+        replaceItem(id, previous)
+        setError(formatError(updateError))
+        return null
+      }
+
+      if (!rows || rows.length === 0) {
+        // Nadie fue modificado: otra persona la tomó antes (o la publicación ya no existe)
+        const { data: fresh } = await supabase.from(TABLE).select('*').eq('id', id).maybeSingle()
+        if (fresh) replaceItem(id, fresh)
+        else setData((prev) => ({ ...prev, items: prev.items.filter((p) => p.id !== id) }))
+        setError(fresh?.assigned_to ? 'Otra persona ya tomó esta tarea.' : 'No se pudo asignar la tarea.')
+        return null
+      }
+
+      replaceItem(id, rows[0])
+      return rows[0]
+    },
+    [replaceItem]
+  )
+
+  const claim = useCallback((id, userId) => setAssignee(id, userId, { onlyIfFree: true }), [setAssignee])
+  const release = useCallback((id) => setAssignee(id, null), [setAssignee])
+
   /** Reprogramar = cambiar scheduled_date (lo usa el arrastrar y soltar). */
   const move = useCallback((id, dateKey) => update(id, { scheduled_date: dateKey }), [update])
 
@@ -137,5 +190,8 @@ export function usePublications(from, to) {
     update,
     move,
     remove,
+    claim,
+    release,
+    assign: setAssignee,
   }
 }

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { startOfMonth } from 'date-fns'
 import PageHeader from '../../suite/PageHeader'
+import { useAuth } from '../../auth/AuthContext'
 import { getMonthDays, shiftMonth, toDateKey } from './dateHelpers'
 import { usePublications } from './usePublications'
 import { PRIORITIES } from './calendarConfig'
@@ -15,17 +16,26 @@ export default function CalendarPage() {
   const [month, setMonth] = useState(() => startOfMonth(new Date()))
   // { id } para editar, { date } para crear
   const [panel, setPanel] = useState(null)
+  const [assigneeFilter, setAssigneeFilter] = useState('all')
+  const { user } = useAuth()
 
   const days = useMemo(() => getMonthDays(month), [month])
   const from = toDateKey(days[0])
   const to = toDateKey(days[days.length - 1])
 
-  const { items, loading, error, clearError, create, update, move, remove } = usePublications(from, to)
+  const { items, loading, error, clearError, create, update, move, remove, claim, release, assign } = usePublications(from, to)
+
+  // Filtro por responsable (solo afecta lo que se ve en la grilla; el resumen del mes cuenta todo)
+  const visibleItems = useMemo(() => {
+    if (assigneeFilter === 'mine') return items.filter((p) => p.assigned_to === user?.id)
+    if (assigneeFilter === 'free') return items.filter((p) => !p.assigned_to)
+    return items
+  }, [items, assigneeFilter, user?.id])
 
   // Publicaciones agrupadas por día, con las más urgentes primero
   const byDay = useMemo(() => {
     const map = new Map()
-    for (const p of items) {
+    for (const p of visibleItems) {
       if (!map.has(p.scheduled_date)) map.set(p.scheduled_date, [])
       map.get(p.scheduled_date).push(p)
     }
@@ -33,7 +43,7 @@ export default function CalendarPage() {
       list.sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority])
     }
     return map
-  }, [items])
+  }, [visibleItems])
 
   const monthKeyPrefix = toDateKey(month).slice(0, 7)
   const monthItems = useMemo(
@@ -61,7 +71,7 @@ export default function CalendarPage() {
     <>
       <PageHeader
         title="Calendario de contenidos"
-        description="Arrastra una publicación a otro día para reprogramarla · clic para editarla"
+        description="Arrastra una publicación a otro día para reprogramarla · clic para editarla · toma las que vas a hacer tú"
       />
 
       <div className="max-w-[1400px] mx-auto px-4 md:px-6 py-6 flex flex-col gap-5">
@@ -80,6 +90,8 @@ export default function CalendarPage() {
           onNext={() => setMonth((m) => shiftMonth(m, 1))}
           onToday={() => setMonth(startOfMonth(new Date()))}
           onCreate={() => openCreate()}
+          assigneeFilter={assigneeFilter}
+          onAssigneeFilter={setAssigneeFilter}
         />
 
         <MonthSummary items={monthItems} />
@@ -94,6 +106,7 @@ export default function CalendarPage() {
             onCreate={openCreate}
             onOpen={(p) => setPanel({ id: p.id })}
             onTogglePublished={(p) => update(p.id, { is_published: !p.is_published })}
+            onClaim={(p) => claim(p.id, user.id)}
           />
         </div>
       </div>
@@ -105,6 +118,9 @@ export default function CalendarPage() {
           defaultDate={panel.date}
           onSave={handleSave}
           onDelete={handleDelete}
+          onClaim={(id) => claim(id, user.id)}
+          onRelease={release}
+          onAssign={assign}
           onClose={() => setPanel(null)}
         />
       )}
