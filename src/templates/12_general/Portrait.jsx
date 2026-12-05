@@ -47,8 +47,7 @@ const MARCAS = {
   SG: 'SAMSUNG',
   EL: 'ELECTROLUX',
   AM: 'AIR MONSTER',
-  SY: 'SONY',
-  KA: 'KARCHER',
+  SY: 'SONY'
   // LG: 'LG', SAM: 'SAMSUNG', PHI: 'PHILIPS', ...
 };
 
@@ -337,42 +336,9 @@ const obtenerRegaloLavadora = (nombre) => {
   };
 };
 
-const PRODUCTOS_SIN_MENSAJE = [
-  'PARLANTE JBL FLIP 7 C/AZUL',
-];
-
 const obtenerTextoRegalo = (codigo, nombre) => {
   const codigoLimpio = codigo?.trim().toUpperCase() || '';
   const nombreLimpio = nombre?.trim().toUpperCase() || '';
-
-  // Excluir productos específicos
-  if (
-    PRODUCTOS_SIN_MENSAJE.some(
-      (prod) => normalizarNombre(prod) === nombreLimpio
-    )
-  ) {
-    return null;
-  }
-
-  //BARRA DE SONIDO || POLTRONA 
-  if (nombreLimpio.startsWith('POLTRONA ') || nombreLimpio.startsWith('BARRA DE SONIDO')) {
-    return '¡PRECIO ESPECIAL EXCLUSIVO POR LA COMPRA DE TU TV!';
-  } 
-
-  //CAJA CHINA || PARRILLA
-  if (nombreLimpio.startsWith('CAJA CHINA') || nombreLimpio.startsWith('PARRILLA')) {
-    return '¡CHURRASQUERIA HASTA EL 30% DE DESCUENTO!';
-  }
-
-  //MICROFONO
-  if (nombreLimpio.startsWith('MICROFONO')) {
-    return '¡Precio especial al comprar un equipo de sonido que supere los Bs 3.000!';
-  }
-
-  //EQUIPO DE SONIDO || EQUIPOS DE SONIDO || PARLANTE
-  if (nombreLimpio.startsWith('EQUIPO DE SONIDO') || nombreLimpio.startsWith('EQUIPOS DE SONIDO') || nombreLimpio.startsWith('PARLANTE')) {
-    return '¡Llévate un micrófono a precio especial con la compra de tu equipo de sonido!';
-  }
 
   //COLCHON
   if (nombreLimpio.startsWith('COLCHON')) {
@@ -402,7 +368,7 @@ const obtenerTextoRegalo = (codigo, nombre) => {
 
   //TELEVISOR
   if (nombreLimpio.startsWith('TELEVISORs')) {
-    return 'Compra tu TV y llévate un sofá o barra de sonido a precio especial';
+    return 'Por la compra de tu televisor llévate tu soporte de regalo';
   } 
 
   //COMPUTADORA 
@@ -413,16 +379,6 @@ const obtenerTextoRegalo = (codigo, nombre) => {
   //COCINA
   if (nombreLimpio.startsWith('COCINA')) {
     return 'Por la compra de tu cocina llévate una bandeja de regalo';
-  }
-
-  //JEEP || CUADRATRAC || MERCEDES
-  if (nombreLimpio.startsWith('JEEP') || nombreLimpio.startsWith('CUADRATRAC') || nombreLimpio.startsWith('MERCEDES')) {
-    return 'Autos a batería con 50% de descuento';
-  }
-
-  //PICINA
-  if (nombreLimpio.startsWith('ALETAS') || nombreLimpio.startsWith('CESTO INFLABLE') || nombreLimpio.startsWith('FLOTADOR') || nombreLimpio.startsWith('GAFAS') || nombreLimpio.startsWith('GORRO') || nombreLimpio.startsWith('MASCARA') || nombreLimpio.startsWith('MUÑECO INFLABLE') || nombreLimpio.startsWith('PISCINA INFLABLE') || nombreLimpio.startsWith('CENTRO DE JUEGO')) {
-    return '30% OFF EN ARTICULOS PARA PISCINA';
   }
 
   // LAVADORAS CON PLANCHA DE REGALO

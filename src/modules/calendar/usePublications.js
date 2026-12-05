@@ -23,11 +23,15 @@ function formatError(error) {
  * Publicaciones entre dos fechas (YYYY-MM-DD, inclusive): solo se descarga lo
  * que se ve en la grilla del mes, no toda la tabla.
  *
+ * `includePending` (tablero Kanban): suma también lo que quedó sin terminar en fechas
+ * anteriores al rango (no publicado y sin estado Finalizado), para que una tarea
+ * atrasada no desaparezca del tablero al cambiar de mes.
+ *
  * Todas las escrituras son optimistas: la pantalla cambia al instante y, si
  * Supabase rechaza el cambio, se vuelve al estado anterior y se muestra el error.
  */
-export function usePublications(from, to) {
-  const key = `${from}|${to}`
+export function usePublications(from, to, { includePending = false } = {}) {
+  const key = `${from}|${to}|${includePending}`
   const [data, setData] = useState({ key: null, items: [] })
   const [error, setError] = useState(null)
 
@@ -39,11 +43,15 @@ export function usePublications(from, to) {
   useEffect(() => {
     let cancelled = false
 
-    supabase
-      .from(TABLE)
-      .select('*')
-      .gte('scheduled_date', from)
-      .lte('scheduled_date', to)
+    let query = supabase.from(TABLE).select('*')
+    query = includePending
+      ? query.or(
+          `and(scheduled_date.gte.${from},scheduled_date.lte.${to}),` +
+            `and(scheduled_date.lt.${from},is_published.eq.false,status.neq.ready)`
+        )
+      : query.gte('scheduled_date', from).lte('scheduled_date', to)
+
+    query
       .order('created_at', { ascending: true })
       .then(({ data: rows, error: fetchError }) => {
         if (cancelled) return
@@ -60,7 +68,7 @@ export function usePublications(from, to) {
     return () => {
       cancelled = true
     }
-  }, [from, to, key])
+  }, [from, to, includePending, key])
 
   const loading = data.key !== key
 

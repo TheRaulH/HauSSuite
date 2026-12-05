@@ -2,6 +2,7 @@ import { House } from 'lucide-react'
 import Wordmark from './Wordmark'
 import { isToolPath } from './matchTool'
 import UserMenu from '../auth/UserMenu'
+import { ACCOUNT_PATH } from '../auth/routes'
 
 export default function Sidebar({ tools, activePath }) {
   // Modo Experto: azul de base, arena para lo activo. Forma de marca en los ítems:
@@ -13,7 +14,8 @@ export default function Sidebar({ tools, activePath }) {
         : 'text-white/80 hover:bg-white/10 hover:text-white'
     }`
 
-  const homeActive = activePath === '/' || !tools.some((t) => isToolPath(t, activePath))
+  const accountActive = activePath === ACCOUNT_PATH
+  const homeActive = !accountActive && (activePath === '/' || !tools.some((t) => isToolPath(t, activePath)))
 
   return (
     <aside className="bg-haus-blue text-white md:w-64 md:shrink-0 md:h-screen md:sticky md:top-0 flex md:flex-col">
@@ -44,7 +46,7 @@ export default function Sidebar({ tools, activePath }) {
         })}
       </nav>
 
-      <UserMenu />
+      <UserMenu active={accountActive} />
     </aside>
   )
 }

@@ -31,8 +31,8 @@ function isValidUrl(value) {
   }
 }
 
-function buildForm(publication, defaultDate) {
-  const base = publication ?? emptyPublication(defaultDate)
+function buildForm(publication, defaultDate, defaultStatus) {
+  const base = publication ?? emptyPublication(defaultDate, defaultStatus)
   const extra = base.extra_fields ?? {}
   return {
     title: base.title,
@@ -229,6 +229,7 @@ function AssigneeSection({ publication, newAssignee, onNewAssignee, onClaim, onR
 export default function PublicationPanel({
   publication,
   defaultDate,
+  defaultStatus,
   onSave,
   onDelete,
   onClaim,
@@ -237,7 +238,7 @@ export default function PublicationPanel({
   onClose,
 }) {
   const [newAssignee, setNewAssignee] = useState('') // solo al crear
-  const [form, setForm] = useState(() => buildForm(publication, defaultDate))
+  const [form, setForm] = useState(() => buildForm(publication, defaultDate, defaultStatus))
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -250,6 +251,19 @@ export default function PublicationPanel({
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
+
+  // Finalizado = listo y publicado: el estado y el check "publicada" se mueven juntos
+  function setStatus(status) {
+    setForm((prev) => ({ ...prev, status, is_published: status === 'ready' }))
+  }
+
+  function setPublished(checked) {
+    setForm((prev) => ({
+      ...prev,
+      is_published: checked,
+      status: checked ? 'ready' : prev.status === 'ready' ? 'review' : prev.status,
+    }))
+  }
 
   function togglePurpose(id) {
     set('purpose', form.purpose.includes(id) ? form.purpose.filter((p) => p !== id) : [...form.purpose, id])
@@ -427,7 +441,7 @@ export default function PublicationPanel({
 
             <div className="grid grid-cols-2 gap-4">
               <Field label="Estado de producción">
-                <select value={form.status} onChange={(e) => set('status', e.target.value)} className={inputClass}>
+                <select value={form.status} onChange={(e) => setStatus(e.target.value)} className={inputClass}>
                   {STATUSES.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.label}
@@ -449,9 +463,9 @@ export default function PublicationPanel({
               <input
                 type="checkbox"
                 checked={form.is_published}
-                onChange={(e) => set('is_published', e.target.checked)}
+                onChange={(e) => setPublished(e.target.checked)}
               />
-              Ya está publicada
+              Ya está publicada (Finalizado)
               {publication?.published_at && form.is_published && (
                 <span className="text-xs text-gray-400">
                   · {new Date(publication.published_at).toLocaleString('es-BO', { dateStyle: 'medium', timeStyle: 'short' })}

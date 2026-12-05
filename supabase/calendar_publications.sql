@@ -12,7 +12,7 @@ create table if not exists public.publications (
   scheduled_date date not null,
   is_published   boolean not null default false,
   published_at   timestamptz,
-  status         text not null default 'draft'  check (status in ('draft', 'review', 'ready')),
+  status         text not null default 'draft'  check (status in ('draft', 'review', 'changes', 'ready')),
   extra_fields   jsonb not null default '{}'::jsonb,
   created_at     timestamptz not null default now(),
   updated_at     timestamptz not null default now(),

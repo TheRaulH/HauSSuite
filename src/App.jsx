@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { AuthProvider } from './auth/AuthContext'
+import AccountPage from './auth/AccountPage'
 import AuthGate from './auth/AuthGate'
+import { ACCOUNT_PATH } from './auth/routes'
 import { TeamProvider } from './auth/TeamContext'
 import { CatalogProvider } from './suite/CatalogContext'
 import { useHashRoute } from './suite/useHashRoute'
@@ -17,6 +19,7 @@ import HomePage from './suite/HomePage'
 function Suite() {
   const path = useHashRoute()
   const active = TOOLS.find((t) => isToolPath(t, path)) ?? null
+  const isAccount = path === ACCOUNT_PATH
 
   const [visited, setVisited] = useState(() => new Set(active ? [active.id] : []))
   if (active && !visited.has(active.id)) {
@@ -33,7 +36,8 @@ function Suite() {
         <Sidebar tools={TOOLS} activePath={path} />
 
         <main className="flex-1 min-w-0">
-          {!active && <HomePage tools={TOOLS} />}
+          {isAccount && <AccountPage />}
+          {!active && !isAccount && <HomePage tools={TOOLS} />}
 
           {TOOLS.filter((t) => visited.has(t.id)).map(({ id, Component }) => (
             <div key={id} hidden={active?.id !== id}>

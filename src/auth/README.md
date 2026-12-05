@@ -44,7 +44,7 @@ grant select, insert, update, delete on public.mi_tabla to authenticated;
 | `TeamContext.jsx` | Lista del equipo para mostrar y asignar personas |
 | `AuthGate.jsx` | La puerta: login, recuperación, cuenta desactivada |
 | `AuthPage.jsx` / `UpdatePasswordPage.jsx` | Pantallas de acceso |
-| `AccountModal.jsx` / `UserMenu.jsx` | "Mi cuenta" desde el menú lateral |
+| `AccountPage.jsx` / `UserMenu.jsx` | Sección "Mi cuenta" (`#/cuenta`), abierta desde el pie del menú lateral |
 | `validation.js` / `authErrors.js` | Reglas de validación y errores en español |
 
 SQL: `supabase/auth_usuarios.sql`.
