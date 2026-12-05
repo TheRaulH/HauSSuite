@@ -271,10 +271,16 @@ const renderTextoSoloSiEsLargo = (texto) => {
 // Nombres sin código de modelo: quitarCodigoDelNombre() elimina ese código
 // antes de ejecutar la detección del regalo.
 const REFRIGERADORES_CON_MICROONDAS = [
-  'REFRIGERADOR HOVA 400LT NX NO FROST BLACK INOX',
-  'REFRIGERADOR TCL 425LT C/DISP NO FROST SILVER',
-  'REFRIGERADOR TCL 420LT INOX MODELO EUROPEO',
-  'REFRIGERADOR TCL 470LT DOBLE CUERPO NO FROST',
+  'REFRIGERADOR SG 457LT RT48A6640B1/ZS C/DISP NO FROST NEGRO',
+  'REFRIGERADOR TCL 425LT P425TMG C/DISP NO FROST SILVER',
+  'REFRIGERADOR TCL 557LT C575SBIMG C/DISP NO FROST SILVER',
+  'REFRIGERADOR LG GS-51MPD 509 LTS C/NEGRO',
+  'REFRIGERADOR TCL 470LT P470CDG DOBLE CUERPO NO FROST',
+  'REFRIGERADOR HOVA 400LT HVD-420NF NX NO FROST BLACK INOX',
+  'REFRIGERADOR TCL 420LT P420BFS INOX MODELO EUROPEO',
+  'REFRIGERADOR EL 590LT IM8B FROST INVERTER NEGRO',
+  'REFRIGERADOR SG 560LT C/DISP 2 PUERTAS RS57DG4100B4ZS',
+  'REFRIGERADOR SG RS-58T5561B1/ZS 585 LTS',
 ];
 
 const normalizarNombre = (nombre) =>
@@ -370,7 +376,7 @@ const obtenerTextoRegalo = (codigo, nombre) => {
   }
 
   //EQUIPO DE SONIDO || EQUIPOS DE SONIDO || PARLANTE
-  if (nombreLimpio.startsWith('EQUIPO DE SONIDO') || nombreLimpio.startsWith('EQUIPOS DE SONIDO') || nombreLimpio.startsWith('PARLANTE')) {
+  if (nombreLimpio.startsWith('EQUIPO DE SONIDO') || nombreLimpio.startsWith('EQUIPOS DE SONIDO') || nombreLimpio.startsWith('PARLANTE') || nombreLimpio.startsWith('EQUIPO SONY')) {
     return '¡Llévate un micrófono a precio especial con la compra de tu equipo de sonido!';
   }
 
