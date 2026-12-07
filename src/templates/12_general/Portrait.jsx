@@ -64,9 +64,18 @@ const FRASES = [[/\bUTENSILIOS COCINA\b/g, 'UTENSILIOS DE COCINA']];
 // Códigos de modelo tipo WCCS000906AMBB, WCFP-85030MBB, WCKG0084BK
 const esCodigoModelo = (t) => /^[A-Z]{2,6}-?\d{2,}[A-Z0-9-]*\+?$/i.test(t);
 
-// Especificaciones técnicas tipo O28*,C20*,S24/28 | L12/14 | S20*/24*
-const esEspecificacion = (t) =>
-  t.includes('*') || /^[OCSL]{1,2}\d{2}(\/\d{2})?[,]?$/i.test(t);
+const esEspecificacion = (t) => {
+  const token = t.toUpperCase();
+
+  // No eliminar modelos Samsung Galaxy S25 y S26
+  if (/^S2[56](\+|,)?$/i.test(token)) return false;
+
+  // Especificaciones técnicas generales
+  return (
+    token.includes('*') ||
+    /^[OCSL]{1,2}\d{2}(\/\d{2})?[,]?$/i.test(token)
+  );
+};
 
 const COLORES = {
   NEGRO: 'NEGRO',
@@ -341,6 +350,11 @@ const obtenerRegaloLavadora = (nombre) => {
     mensaje: '¡Plancha Westinghouse de regalo! En lavadoras de 12 kg o más.',
   };
 };
+
+// Productos que no deben mostrar mensajes promocionales
+const PRODUCTOS_SIN_MENSAJE = [
+  // Agrega aquí los nombres exactos de los productos que deseas excluir
+];
 
 const obtenerTextoRegalo = (codigo, nombre) => {
   const codigoLimpio = codigo?.trim().toUpperCase() || '';
