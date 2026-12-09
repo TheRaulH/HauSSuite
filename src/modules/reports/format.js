@@ -36,3 +36,11 @@ export function formatSigned(n) {
   if (!isNum(n)) return '—'
   return `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(Math.round(n)).toLocaleString(locale)}`
 }
+
+/** +3,4% / −1,2% (con signo y un decimal) a partir de una razón: 0.034 → "+3,4%". Lo que redondea a 0 sale "0,0%". */
+export function formatGrowth(ratio) {
+  if (!isNum(ratio)) return '—'
+  const rounded = Math.round(ratio * 1000) / 10
+  const text = Math.abs(rounded).toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+  return `${rounded > 0 ? '+' : rounded < 0 ? '−' : ''}${text}%`
+}

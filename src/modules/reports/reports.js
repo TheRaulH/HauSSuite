@@ -1,6 +1,8 @@
-import { Radio, Trophy } from 'lucide-react'
+import { Megaphone, Radio, TrendingUp, Trophy } from 'lucide-react'
 import TikTokPautaReport from './tiktok-pauta/TikTokPautaReport'
 import BenchmarksReport from './benchmarks/BenchmarksReport'
+import CrecimientoRedesReport from './crecimiento/CrecimientoRedesReport'
+import LeadsMetaReport from './leads-meta/LeadsMetaReport'
 
 /**
  * REGISTRO DE REPORTES de HauSSuite.
@@ -26,5 +28,19 @@ export const REPORTS = [
     description: 'Cómo está Hauscenter frente a los demás retails en seguidores de Facebook, Instagram y TikTok.',
     icon: Trophy,
     Component: BenchmarksReport,
+  },
+  {
+    id: 'crecimiento-redes',
+    title: 'Crecimiento de redes',
+    description: 'Seguidores, visualizaciones, interacciones y visitas de cada red, comparados con el mes anterior.',
+    icon: TrendingUp,
+    Component: CrecimientoRedesReport,
+  },
+  {
+    id: 'leads-meta',
+    title: 'Leads diarios de Meta Ads',
+    description: 'Cuántos leads trajeron los anuncios de Meta cada día, cuánto costó cada uno y qué sucursal rindió mejor.',
+    icon: Megaphone,
+    Component: LeadsMetaReport,
   },
 ]
