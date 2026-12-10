@@ -1,5 +1,5 @@
-import { Megaphone, Radio, TrendingUp, Trophy } from 'lucide-react'
-import TikTokPautaReport from './tiktok-pauta/TikTokPautaReport'
+import { Radio, TrendingUp, Trophy, Megaphone  } from 'lucide-react'
+import TikTokResultadosReport from './tiktok-resultados/TikTokResultadosReport'
 import BenchmarksReport from './benchmarks/BenchmarksReport'
 import CrecimientoRedesReport from './crecimiento/CrecimientoRedesReport'
 import LeadsMetaReport from './leads-meta/LeadsMetaReport'
@@ -17,10 +17,10 @@ import LeadsMetaReport from './leads-meta/LeadsMetaReport'
 export const REPORTS = [
   {
     id: 'pauta-tiktok',
-    title: 'Pauta de TikTok',
-    description: 'Cómo nos fue con los lives pagos de TikTok y si la inversión fue rentable.',
+    title: 'Resultados de TikTok',
+    description: 'Cómo nos fue cada mes con los videos y lives que impulsamos en TikTok, comparado con el mes anterior.',
     icon: Radio,
-    Component: TikTokPautaReport,
+    Component: TikTokResultadosReport,
   },
   {
     id: 'benchmarks',
